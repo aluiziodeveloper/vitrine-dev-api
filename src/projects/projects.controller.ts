@@ -1,5 +1,16 @@
 import { randomUUID } from 'node:crypto';
-import { Body, Controller, Get, Param, Post, Query } from '@nestjs/common';
+import {
+  Body,
+  Controller,
+  Get,
+  HttpCode,
+  HttpStatus,
+  Param,
+  Post,
+  Query,
+  Res,
+} from '@nestjs/common';
+import type { Response } from 'express';
 import type { CreateProjectInput, Project } from './project.js';
 
 @Controller('projects')
@@ -35,7 +46,10 @@ export class ProjectsController {
   }
 
   @Post()
-  create(@Body() input: CreateProjectInput): Project {
+  create(
+    @Body() input: CreateProjectInput,
+    @Res({ passthrough: true }) response: Response,
+  ): Project {
     const project: Project = {
       id: randomUUID(),
       title: input.title,
@@ -43,6 +57,17 @@ export class ProjectsController {
       published: false,
     };
     this.projects.push(project);
+    response.location(`/projects/${project.id}`);
+    return project;
+  }
+
+  @Post(':id/publish')
+  @HttpCode(HttpStatus.OK)
+  publish(@Param('id') id: string): Project | undefined {
+    const project = this.projects.find((item) => item.id === id);
+    if (project) {
+      project.published = true;
+    }
     return project;
   }
 }
