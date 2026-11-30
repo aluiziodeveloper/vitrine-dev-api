@@ -1,0 +1,42 @@
+# Coleção de requisições da Vitrine Dev.
+# No VS Code, com a extensão REST Client, clique em "Send Request"
+# acima de cada pedido. Rode a API antes: npm run start:dev
+
+@baseUrl = http://localhost:3000
+@draftId = b444b5fa-3370-4a0c-87e7-adef1ad71b27
+
+### Lista todos os projetos
+GET {{baseUrl}}/projects
+
+### Lista só os publicados
+GET {{baseUrl}}/projects?published=true
+
+### Mostra um projeto pelo id
+GET {{baseUrl}}/projects/{{draftId}}
+
+### Cria um projeto
+# @name createProject
+POST {{baseUrl}}/projects
+Content-Type: application/json
+
+{
+  "title": "Blog Pessoal",
+  "summary": "Um blog estático com Markdown."
+}
+
+### Mostra o projeto que acabou de ser criado
+GET {{baseUrl}}/projects/{{createProject.response.body.id}}
+
+### Altera o resumo do projeto criado
+PATCH {{baseUrl}}/projects/{{createProject.response.body.id}}
+Content-Type: application/json
+
+{
+  "summary": "Um blog estático com Markdown e busca."
+}
+
+### Publica o projeto criado
+POST {{baseUrl}}/projects/{{createProject.response.body.id}}/publish
+
+### Remove o projeto criado
+DELETE {{baseUrl}}/projects/{{createProject.response.body.id}}
