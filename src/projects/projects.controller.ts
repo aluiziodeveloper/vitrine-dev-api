@@ -6,6 +6,7 @@ import {
   HttpCode,
   HttpStatus,
   Param,
+  ParseUUIDPipe,
   Patch,
   Post,
   Query,
@@ -35,7 +36,7 @@ export class ProjectsController {
   }
 
   @Get(':id')
-  findOne(@Param('id') id: string): Project {
+  findOne(@Param('id', ParseUUIDPipe) id: string): Project {
     return this.projectsService.findOne(id);
   }
 
@@ -51,13 +52,13 @@ export class ProjectsController {
 
   @Post(':id/publish')
   @HttpCode(HttpStatus.OK)
-  publish(@Param('id') id: string): Project {
+  publish(@Param('id', ParseUUIDPipe) id: string): Project {
     return this.projectsService.publish(id);
   }
 
   @Patch(':id')
   update(
-    @Param('id') id: string,
+    @Param('id', ParseUUIDPipe) id: string,
     @Body({ schema: updateProjectSchema }) input: UpdateProjectDto,
   ): Project {
     return this.projectsService.update(id, input);
@@ -65,7 +66,7 @@ export class ProjectsController {
 
   @Delete(':id')
   @HttpCode(HttpStatus.NO_CONTENT)
-  remove(@Param('id') id: string): void {
+  remove(@Param('id', ParseUUIDPipe) id: string): void {
     this.projectsService.remove(id);
   }
 }

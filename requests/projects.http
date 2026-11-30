@@ -68,3 +68,6 @@ Content-Type: application/json
 {
   "id": "meu-id"
 }
+
+### Tenta buscar com um id que não é UUID (400)
+GET {{baseUrl}}/projects/nao-existe
