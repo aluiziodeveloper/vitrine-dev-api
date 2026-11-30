@@ -5,18 +5,21 @@ import type {
   Project,
   UpdateProjectInput,
 } from './project.js';
+import { slugify, uniqueSlug } from './slug.js';
 
 @Injectable()
 export class ProjectsService {
   private readonly projects: Project[] = [
     {
       id: 'dafc2486-6bc4-4734-aa49-c300dc4c38de',
+      slug: 'api-de-tarefas',
       title: 'API de Tarefas',
       summary: 'Uma API REST de lista de tarefas, com testes.',
       published: true,
     },
     {
       id: 'b444b5fa-3370-4a0c-87e7-adef1ad71b27',
+      slug: 'vitrine-dev',
       title: 'Vitrine Dev',
       summary: null,
       published: false,
@@ -39,8 +42,10 @@ export class ProjectsService {
   }
 
   create(input: CreateProjectInput): Project {
+    const taken = this.projects.map((project) => project.slug);
     const project: Project = {
       id: randomUUID(),
+      slug: uniqueSlug(slugify(input.title), taken),
       title: input.title,
       summary: input.summary ?? null,
       published: false,
