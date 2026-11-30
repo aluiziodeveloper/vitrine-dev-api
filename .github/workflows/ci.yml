@@ -13,6 +13,8 @@ jobs:
   checks:
     name: Checks
     runs-on: ubuntu-latest
+    env:
+      DATABASE_URL: postgresql://vitrine:vitrine@localhost:5432/vitrine
     steps:
       - name: Check out the code
         uses: actions/checkout@v7
