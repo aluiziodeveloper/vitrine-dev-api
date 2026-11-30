@@ -40,3 +40,11 @@ POST {{baseUrl}}/projects/{{createProject.response.body.id}}/publish
 
 ### Remove o projeto criado
 DELETE {{baseUrl}}/projects/{{createProject.response.body.id}}
+
+### Tenta criar um projeto sem título (400)
+POST {{baseUrl}}/projects
+Content-Type: application/json
+
+{
+  "summary": "Falta o título."
+}

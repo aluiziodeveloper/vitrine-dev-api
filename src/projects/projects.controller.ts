@@ -10,13 +10,14 @@ import {
   Post,
   Query,
   Res,
+  StandardSchemaValidationPipe,
 } from '@nestjs/common';
 import type { Response } from 'express';
-import type {
-  CreateProjectInput,
-  Project,
-  UpdateProjectInput,
-} from './project.js';
+import type { Project, UpdateProjectInput } from './project.js';
+import {
+  type CreateProjectDto,
+  createProjectSchema,
+} from './project.schemas.js';
 import { ProjectsService } from './projects.service.js';
 
 @Controller('projects')
@@ -38,7 +39,11 @@ export class ProjectsController {
 
   @Post()
   create(
-    @Body() input: CreateProjectInput,
+    @Body({
+      schema: createProjectSchema,
+      pipes: [StandardSchemaValidationPipe],
+    })
+    input: CreateProjectDto,
     @Res({ passthrough: true }) response: Response,
   ): Project {
     const project = this.projectsService.create(input);
