@@ -4,3 +4,8 @@ export interface Project {
   summary: string | null;
   published: boolean;
 }
+
+export interface CreateProjectInput {
+  title: string;
+  summary?: string;
+}

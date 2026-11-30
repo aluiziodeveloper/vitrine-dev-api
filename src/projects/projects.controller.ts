@@ -1,5 +1,6 @@
-import { Controller, Get, Param, Query } from '@nestjs/common';
-import { Project } from './project.js';
+import { randomUUID } from 'node:crypto';
+import { Body, Controller, Get, Param, Post, Query } from '@nestjs/common';
+import type { CreateProjectInput, Project } from './project.js';
 
 @Controller('projects')
 export class ProjectsController {
@@ -31,5 +32,17 @@ export class ProjectsController {
   @Get(':id')
   findOne(@Param('id') id: string): Project | undefined {
     return this.projects.find((project) => project.id === id);
+  }
+
+  @Post()
+  create(@Body() input: CreateProjectInput): Project {
+    const project: Project = {
+      id: randomUUID(),
+      title: input.title,
+      summary: input.summary ?? null,
+      published: false,
+    };
+    this.projects.push(project);
+    return project;
   }
 }
