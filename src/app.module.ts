@@ -5,13 +5,11 @@ import { AppController } from './app.controller.js';
 import { AppService } from './app.service.js';
 import { validateEnv } from './config/env.js';
 import { ProjectsModule } from './projects/projects.module.js';
-import { PrismaModule } from './prisma/prisma.module.js';
 
 @Module({
   imports: [
     ConfigModule.forRoot({ isGlobal: true, validate: validateEnv }),
     ProjectsModule,
-    PrismaModule,
   ],
   controllers: [AppController],
   providers: [
