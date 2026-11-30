@@ -32,7 +32,7 @@ export class ProjectsController {
   }
 
   @Get(':id')
-  findOne(@Param('id') id: string): Project | undefined {
+  findOne(@Param('id') id: string): Project {
     return this.projectsService.findOne(id);
   }
 
@@ -48,15 +48,12 @@ export class ProjectsController {
 
   @Post(':id/publish')
   @HttpCode(HttpStatus.OK)
-  publish(@Param('id') id: string): Project | undefined {
+  publish(@Param('id') id: string): Project {
     return this.projectsService.publish(id);
   }
 
   @Patch(':id')
-  update(
-    @Param('id') id: string,
-    @Body() input: UpdateProjectInput,
-  ): Project | undefined {
+  update(@Param('id') id: string, @Body() input: UpdateProjectInput): Project {
     return this.projectsService.update(id, input);
   }
 

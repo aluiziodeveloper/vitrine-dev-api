@@ -1,3 +1,4 @@
+import { NotFoundException } from '@nestjs/common';
 import { Test, TestingModule } from '@nestjs/testing';
 import { ProjectsService } from './projects.service.js';
 
@@ -34,11 +35,11 @@ describe('ProjectsService', () => {
 
   describe('findOne', () => {
     it('returns the project with the given id', () => {
-      expect(service.findOne(DRAFT_ID)?.title).toBe('Vitrine Dev');
+      expect(service.findOne(DRAFT_ID).title).toBe('Vitrine Dev');
     });
 
-    it('returns undefined for an unknown id', () => {
-      expect(service.findOne('unknown')).toBeUndefined();
+    it('throws NotFoundException for an unknown id', () => {
+      expect(() => service.findOne('unknown')).toThrow(NotFoundException);
     });
   });
 
@@ -58,7 +59,11 @@ describe('ProjectsService', () => {
     it('marks the project as published', () => {
       service.publish(DRAFT_ID);
 
-      expect(service.findOne(DRAFT_ID)?.published).toBe(true);
+      expect(service.findOne(DRAFT_ID).published).toBe(true);
+    });
+
+    it('throws NotFoundException for an unknown id', () => {
+      expect(() => service.publish('unknown')).toThrow(NotFoundException);
     });
   });
 
@@ -66,8 +71,14 @@ describe('ProjectsService', () => {
     it('changes only the fields it receives', () => {
       const project = service.update(DRAFT_ID, { summary: 'Um resumo.' });
 
-      expect(project?.summary).toBe('Um resumo.');
-      expect(project?.title).toBe('Vitrine Dev');
+      expect(project.summary).toBe('Um resumo.');
+      expect(project.title).toBe('Vitrine Dev');
+    });
+
+    it('throws NotFoundException for an unknown id', () => {
+      expect(() => service.update('unknown', { title: 'X' })).toThrow(
+        NotFoundException,
+      );
     });
   });
 
@@ -75,8 +86,12 @@ describe('ProjectsService', () => {
     it('removes the project', () => {
       service.remove(PUBLISHED_ID);
 
-      expect(service.findOne(PUBLISHED_ID)).toBeUndefined();
+      expect(() => service.findOne(PUBLISHED_ID)).toThrow(NotFoundException);
       expect(service.findAll()).toHaveLength(1);
+    });
+
+    it('throws NotFoundException for an unknown id', () => {
+      expect(() => service.remove('unknown')).toThrow(NotFoundException);
     });
   });
 });
