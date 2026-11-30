@@ -7,6 +7,12 @@ export const createProjectSchema = z.strictObject({
 
 export type CreateProjectDto = z.infer<typeof createProjectSchema>;
 
+export const updateProjectSchema = createProjectSchema
+  .extend({ summary: z.string().trim().max(280).nullable() })
+  .partial();
+
+export type UpdateProjectDto = z.infer<typeof updateProjectSchema>;
+
 export const listProjectsQuerySchema = z.object({
   published: z.stringbool().optional(),
 });

@@ -1,7 +1,7 @@
 import { randomUUID } from 'node:crypto';
 import { Injectable, NotFoundException } from '@nestjs/common';
-import type { Project, UpdateProjectInput } from './project.js';
-import type { CreateProjectDto } from './project.schemas.js';
+import type { Project } from './project.js';
+import type { CreateProjectDto, UpdateProjectDto } from './project.schemas.js';
 import { slugify, uniqueSlug } from './slug.js';
 
 @Injectable()
@@ -57,7 +57,7 @@ export class ProjectsService {
     return project;
   }
 
-  update(id: string, input: UpdateProjectInput): Project {
+  update(id: string, input: UpdateProjectDto): Project {
     const project = this.findOne(id);
     Object.assign(project, input);
     return project;

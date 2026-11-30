@@ -60,3 +60,11 @@ Content-Type: application/json
   "title": "Portfólio",
   "published": true
 }
+
+### Tenta mudar o id de um projeto (400)
+PATCH {{baseUrl}}/projects/{{draftId}}
+Content-Type: application/json
+
+{
+  "id": "meu-id"
+}
