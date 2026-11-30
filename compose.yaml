@@ -1,0 +1,21 @@
+name: vitrine-dev-api
+
+services:
+  db:
+    image: postgres:18.7-alpine
+    environment:
+      POSTGRES_USER: vitrine
+      POSTGRES_PASSWORD: vitrine
+      POSTGRES_DB: vitrine
+    ports:
+      - '5432:5432'
+    volumes:
+      - db-data:/var/lib/postgresql
+    healthcheck:
+      test: ['CMD-SHELL', 'pg_isready -U vitrine -d vitrine']
+      interval: 2s
+      timeout: 3s
+      retries: 20
+
+volumes:
+  db-data:
