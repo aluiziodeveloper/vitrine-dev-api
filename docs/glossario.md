@@ -2,16 +2,16 @@
 
 Os termos do projeto em português, como aparecem nas conversas e na documentação, e o nome correspondente no código, em inglês. Um termo novo entra aqui no mesmo pull request que o cria no código.
 
-| Termo | No código | O que é |
-|---|---|---|
-| Vitrine | `vitrine-dev-api` | A API do portfólio: guarda os projetos, as tecnologias e as mensagens de contato |
-| Dono | `Owner` | A pessoa dona do portfólio; a única que cria, altera e publica |
-| Visitante | — | Quem acessa o portfólio sem login; só lê o que está publicado e envia mensagens |
-| Projeto | `Project` | Um trabalho do dono, com título, resumo, descrição e tecnologias |
-| Slug | `slug` | O nome do projeto no endereço, como `api-de-tarefas`: minúsculas, sem acento, com hífen |
-| Publicar | `publish` | Tornar um projeto visível para o visitante |
-| Rascunho | `draft` | Projeto ainda não publicado; ou texto sugerido pela IA, que espera a aprovação do dono |
-| Destaque | `featured` | Projeto mostrado primeiro no portfólio; no máximo três |
-| Tecnologia | `Technology` | Ferramenta usada num projeto, como NestJS ou PostgreSQL |
-| Mensagem de contato | `ContactMessage` | O que o visitante envia pelo formulário do portfólio |
-| Triagem | `triage` | A classificação da mensagem de contato feita pela IA: proposta, dúvida, elogio ou spam |
+| Termo               | No código         | O que é                                                                                 |
+| ------------------- | ----------------- | --------------------------------------------------------------------------------------- |
+| Vitrine             | `vitrine-dev-api` | A API do portfólio: guarda os projetos, as tecnologias e as mensagens de contato        |
+| Dono                | `Owner`           | A pessoa dona do portfólio; a única que cria, altera e publica                          |
+| Visitante           | —                 | Quem acessa o portfólio sem login; só lê o que está publicado e envia mensagens         |
+| Projeto             | `Project`         | Um trabalho do dono, com título, resumo, descrição e tecnologias                        |
+| Slug                | `slug`            | O nome do projeto no endereço, como `api-de-tarefas`: minúsculas, sem acento, com hífen |
+| Publicar            | `publish`         | Tornar um projeto visível para o visitante                                              |
+| Rascunho            | `draft`           | Projeto ainda não publicado; ou texto sugerido pela IA, que espera a aprovação do dono  |
+| Destaque            | `featured`        | Projeto mostrado primeiro no portfólio; no máximo três                                  |
+| Tecnologia          | `Technology`      | Ferramenta usada num projeto, como NestJS ou PostgreSQL                                 |
+| Mensagem de contato | `ContactMessage`  | O que o visitante envia pelo formulário do portfólio                                    |
+| Triagem             | `triage`          | A classificação da mensagem de contato feita pela IA: proposta, dúvida, elogio ou spam  |

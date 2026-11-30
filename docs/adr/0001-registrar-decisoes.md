@@ -9,7 +9,7 @@ Daqui a alguns meses, ao abrir este código, vou querer saber por que escolhi o 
 
 ## Decisão
 
-Cada decisão importante do projeto vira um ADR (*Architecture Decision Record*, registro de decisão de arquitetura) em `docs/adr/`, um arquivo por decisão, numerado em sequência. Todo ADR tem três partes:
+Cada decisão importante do projeto vira um ADR (_Architecture Decision Record_, registro de decisão de arquitetura) em `docs/adr/`, um arquivo por decisão, numerado em sequência. Todo ADR tem três partes:
 
 - **Contexto:** o problema e o que estava em jogo.
 - **Decisão:** o que foi escolhido, numa frase direta.
