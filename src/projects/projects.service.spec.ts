@@ -1,9 +1,7 @@
 import { NotFoundException } from '@nestjs/common';
-import { ConfigModule } from '@nestjs/config';
 import { Test, TestingModule } from '@nestjs/testing';
-import { validateEnv } from '../config/env.js';
-import { PrismaModule } from '../prisma/prisma.module.js';
 import { PrismaService } from '../prisma/prisma.service.js';
+import { FakePrismaService } from '../prisma/prisma.service.fake.js';
 import { ProjectsService } from './projects.service.js';
 
 const PUBLISHED_ID = 'dafc2486-6bc4-4734-aa49-c300dc4c38de';
@@ -11,38 +9,40 @@ const DRAFT_ID = 'b444b5fa-3370-4a0c-87e7-adef1ad71b27';
 const UNKNOWN_ID = '00000000-0000-4000-8000-000000000000';
 
 describe('ProjectsService', () => {
-  let module: TestingModule;
   let service: ProjectsService;
 
   beforeEach(async () => {
-    module = await Test.createTestingModule({
-      imports: [
-        ConfigModule.forRoot({ isGlobal: true, validate: validateEnv }),
-        PrismaModule,
+    const prisma = new FakePrismaService();
+    const createdAt = new Date('2026-01-01T00:00:00Z');
+    prisma.projects = [
+      {
+        id: PUBLISHED_ID,
+        slug: 'api-de-tarefas',
+        title: 'API de Tarefas',
+        summary: 'Uma API REST de lista de tarefas, com testes.',
+        published: true,
+        createdAt,
+        updatedAt: createdAt,
+      },
+      {
+        id: DRAFT_ID,
+        slug: 'vitrine-dev',
+        title: 'Vitrine Dev',
+        summary: null,
+        published: false,
+        createdAt,
+        updatedAt: createdAt,
+      },
+    ];
+
+    const module: TestingModule = await Test.createTestingModule({
+      providers: [
+        ProjectsService,
+        { provide: PrismaService, useValue: prisma },
       ],
-      providers: [ProjectsService],
     }).compile();
 
     service = module.get<ProjectsService>(ProjectsService);
-
-    const prisma = module.get<PrismaService>(PrismaService);
-    await prisma.project.deleteMany();
-    await prisma.project.createMany({
-      data: [
-        {
-          id: PUBLISHED_ID,
-          slug: 'api-de-tarefas',
-          title: 'API de Tarefas',
-          summary: 'Uma API REST de lista de tarefas, com testes.',
-          published: true,
-        },
-        { id: DRAFT_ID, slug: 'vitrine-dev', title: 'Vitrine Dev' },
-      ],
-    });
-  });
-
-  afterEach(async () => {
-    await module.close();
   });
 
   it('should be defined', () => {
