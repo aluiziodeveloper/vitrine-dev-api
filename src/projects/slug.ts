@@ -1,10 +1,11 @@
 export function slugify(title: string): string {
-  return title
+  const slug = title
     .normalize('NFD')
     .replace(/[\u0300-\u036f]/g, '')
     .toLowerCase()
     .replace(/[^a-z0-9]+/g, '-')
     .replace(/^-+|-+$/g, '');
+  return slug || 'projeto';
 }
 
 export function uniqueSlug(slug: string, taken: string[]): string {

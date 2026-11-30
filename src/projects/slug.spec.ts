@@ -12,6 +12,10 @@ describe('slugify', () => {
   it('drops symbols and extra spaces', () => {
     expect(slugify('  NestJS + Prisma: a API!  ')).toBe('nestjs-prisma-a-api');
   });
+
+  it('falls back to "projeto" when the title has no letter or number', () => {
+    expect(slugify('!!!')).toBe('projeto');
+  });
 });
 
 describe('uniqueSlug', () => {
