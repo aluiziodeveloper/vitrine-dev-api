@@ -12,12 +12,14 @@ import {
   Res,
 } from '@nestjs/common';
 import type { Response } from 'express';
-import type { Project, UpdateProjectInput } from './project.js';
+import type { Project } from './project.js';
 import {
   type CreateProjectDto,
   createProjectSchema,
   type ListProjectsQuery,
   listProjectsQuerySchema,
+  type UpdateProjectDto,
+  updateProjectSchema,
 } from './project.schemas.js';
 import { ProjectsService } from './projects.service.js';
 
@@ -54,7 +56,10 @@ export class ProjectsController {
   }
 
   @Patch(':id')
-  update(@Param('id') id: string, @Body() input: UpdateProjectInput): Project {
+  update(
+    @Param('id') id: string,
+    @Body({ schema: updateProjectSchema }) input: UpdateProjectDto,
+  ): Project {
     return this.projectsService.update(id, input);
   }
 

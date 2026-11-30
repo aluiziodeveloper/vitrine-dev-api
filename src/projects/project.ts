@@ -5,8 +5,3 @@ export interface Project {
   summary: string | null;
   published: boolean;
 }
-
-export interface UpdateProjectInput {
-  title?: string;
-  summary?: string | null;
-}
