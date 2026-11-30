@@ -1,5 +1,5 @@
 import { randomUUID } from 'node:crypto';
-import { Injectable } from '@nestjs/common';
+import { Injectable, NotFoundException } from '@nestjs/common';
 import type {
   CreateProjectInput,
   Project,
@@ -30,8 +30,12 @@ export class ProjectsService {
     return this.projects.filter((project) => project.published === published);
   }
 
-  findOne(id: string): Project | undefined {
-    return this.projects.find((project) => project.id === id);
+  findOne(id: string): Project {
+    const project = this.projects.find((item) => item.id === id);
+    if (!project) {
+      throw new NotFoundException(`Project ${id} not found`);
+    }
+    return project;
   }
 
   create(input: CreateProjectInput): Project {
@@ -45,26 +49,20 @@ export class ProjectsService {
     return project;
   }
 
-  publish(id: string): Project | undefined {
+  publish(id: string): Project {
     const project = this.findOne(id);
-    if (project) {
-      project.published = true;
-    }
+    project.published = true;
     return project;
   }
 
-  update(id: string, input: UpdateProjectInput): Project | undefined {
+  update(id: string, input: UpdateProjectInput): Project {
     const project = this.findOne(id);
-    if (project) {
-      Object.assign(project, input);
-    }
+    Object.assign(project, input);
     return project;
   }
 
   remove(id: string): void {
-    const index = this.projects.findIndex((project) => project.id === id);
-    if (index !== -1) {
-      this.projects.splice(index, 1);
-    }
+    const project = this.findOne(id);
+    this.projects.splice(this.projects.indexOf(project), 1);
   }
 }
