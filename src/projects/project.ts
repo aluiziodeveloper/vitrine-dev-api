@@ -9,3 +9,8 @@ export interface CreateProjectInput {
   title: string;
   summary?: string;
 }
+
+export interface UpdateProjectInput {
+  title?: string;
+  summary?: string | null;
+}
