@@ -8,8 +8,8 @@ Os termos do projeto em português, como aparecem nas conversas e na documentaç
 | Dono                | `Owner`           | A pessoa dona do portfólio; a única que cria, altera e publica                          |
 | Visitante           | —                 | Quem acessa o portfólio sem login; só lê o que está publicado e envia mensagens         |
 | Projeto             | `Project`         | Um trabalho do dono, com título, resumo, descrição e tecnologias                        |
-| Título              | `title`           | O nome do projeto, como aparece no portfólio                                            |
-| Resumo              | `summary`         | Uma frase sobre o projeto; pode faltar enquanto ele é rascunho                          |
+| Título              | `title`           | O nome do projeto, como aparece no portfólio; de 1 a 100 caracteres                     |
+| Resumo              | `summary`         | Uma frase sobre o projeto, de até 280 caracteres; pode faltar enquanto ele é rascunho   |
 | Slug                | `slug`            | O nome do projeto no endereço, como `api-de-tarefas`: minúsculas, sem acento, com hífen |
 | Publicar            | `publish`         | Tornar um projeto visível para o visitante                                              |
 | Rascunho            | `draft`           | Projeto ainda não publicado; ou texto sugerido pela IA, que espera a aprovação do dono  |
