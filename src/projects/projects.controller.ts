@@ -1,4 +1,4 @@
-import { Controller, Get } from '@nestjs/common';
+import { Controller, Get, Param, Query } from '@nestjs/common';
 import { Project } from './project.js';
 
 @Controller('projects')
@@ -19,7 +19,17 @@ export class ProjectsController {
   ];
 
   @Get()
-  findAll(): Project[] {
-    return this.projects;
+  findAll(@Query('published') published?: string): Project[] {
+    if (published === undefined) {
+      return this.projects;
+    }
+    return this.projects.filter(
+      (project) => project.published === (published === 'true'),
+    );
+  }
+
+  @Get(':id')
+  findOne(@Param('id') id: string): Project | undefined {
+    return this.projects.find((project) => project.id === id);
   }
 }
