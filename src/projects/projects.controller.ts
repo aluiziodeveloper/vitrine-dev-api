@@ -10,13 +10,14 @@ import {
   Post,
   Query,
   Res,
-  StandardSchemaValidationPipe,
 } from '@nestjs/common';
 import type { Response } from 'express';
 import type { Project, UpdateProjectInput } from './project.js';
 import {
   type CreateProjectDto,
   createProjectSchema,
+  type ListProjectsQuery,
+  listProjectsQuerySchema,
 } from './project.schemas.js';
 import { ProjectsService } from './projects.service.js';
 
@@ -25,11 +26,10 @@ export class ProjectsController {
   constructor(private readonly projectsService: ProjectsService) {}
 
   @Get()
-  findAll(@Query('published') published?: string): Project[] {
-    if (published === undefined) {
-      return this.projectsService.findAll();
-    }
-    return this.projectsService.findAll(published === 'true');
+  findAll(
+    @Query({ schema: listProjectsQuerySchema }) query: ListProjectsQuery,
+  ): Project[] {
+    return this.projectsService.findAll(query.published);
   }
 
   @Get(':id')
@@ -39,11 +39,7 @@ export class ProjectsController {
 
   @Post()
   create(
-    @Body({
-      schema: createProjectSchema,
-      pipes: [StandardSchemaValidationPipe],
-    })
-    input: CreateProjectDto,
+    @Body({ schema: createProjectSchema }) input: CreateProjectDto,
     @Res({ passthrough: true }) response: Response,
   ): Project {
     const project = this.projectsService.create(input);

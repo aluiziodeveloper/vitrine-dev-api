@@ -48,3 +48,15 @@ Content-Type: application/json
 {
   "summary": "Falta o título."
 }
+
+### Tenta filtrar com um valor que não é booleano (400)
+GET {{baseUrl}}/projects?published=sim
+
+### Tenta criar um projeto com um campo desconhecido (400)
+POST {{baseUrl}}/projects
+Content-Type: application/json
+
+{
+  "title": "Portfólio",
+  "published": true
+}
