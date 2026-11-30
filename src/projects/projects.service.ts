@@ -1,10 +1,7 @@
 import { randomUUID } from 'node:crypto';
 import { Injectable, NotFoundException } from '@nestjs/common';
-import type {
-  CreateProjectInput,
-  Project,
-  UpdateProjectInput,
-} from './project.js';
+import type { Project, UpdateProjectInput } from './project.js';
+import type { CreateProjectDto } from './project.schemas.js';
 import { slugify, uniqueSlug } from './slug.js';
 
 @Injectable()
@@ -41,7 +38,7 @@ export class ProjectsService {
     return project;
   }
 
-  create(input: CreateProjectInput): Project {
+  create(input: CreateProjectDto): Project {
     const taken = this.projects.map((project) => project.slug);
     const project: Project = {
       id: randomUUID(),
