@@ -13,7 +13,7 @@ import {
   Res,
 } from '@nestjs/common';
 import type { Response } from 'express';
-import type { Project } from './project.js';
+import type { Project } from '../generated/prisma/client.js';
 import {
   type CreateProjectDto,
   createProjectSchema,
@@ -31,28 +31,28 @@ export class ProjectsController {
   @Get()
   findAll(
     @Query({ schema: listProjectsQuerySchema }) query: ListProjectsQuery,
-  ): Project[] {
+  ): Promise<Project[]> {
     return this.projectsService.findAll(query.published);
   }
 
   @Get(':id')
-  findOne(@Param('id', ParseUUIDPipe) id: string): Project {
+  findOne(@Param('id', ParseUUIDPipe) id: string): Promise<Project> {
     return this.projectsService.findOne(id);
   }
 
   @Post()
-  create(
+  async create(
     @Body({ schema: createProjectSchema }) input: CreateProjectDto,
     @Res({ passthrough: true }) response: Response,
-  ): Project {
-    const project = this.projectsService.create(input);
+  ): Promise<Project> {
+    const project = await this.projectsService.create(input);
     response.location(`/projects/${project.id}`);
     return project;
   }
 
   @Post(':id/publish')
   @HttpCode(HttpStatus.OK)
-  publish(@Param('id', ParseUUIDPipe) id: string): Project {
+  publish(@Param('id', ParseUUIDPipe) id: string): Promise<Project> {
     return this.projectsService.publish(id);
   }
 
@@ -60,13 +60,13 @@ export class ProjectsController {
   update(
     @Param('id', ParseUUIDPipe) id: string,
     @Body({ schema: updateProjectSchema }) input: UpdateProjectDto,
-  ): Project {
+  ): Promise<Project> {
     return this.projectsService.update(id, input);
   }
 
   @Delete(':id')
   @HttpCode(HttpStatus.NO_CONTENT)
-  remove(@Param('id', ParseUUIDPipe) id: string): void {
-    this.projectsService.remove(id);
+  remove(@Param('id', ParseUUIDPipe) id: string): Promise<void> {
+    return this.projectsService.remove(id);
   }
 }

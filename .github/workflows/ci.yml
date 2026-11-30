@@ -51,6 +51,9 @@ jobs:
       - name: Type check
         run: npm run typecheck
 
+      - name: Apply the migrations
+        run: npx prisma migrate deploy
+
       - name: Unit tests
         run: npm test
 

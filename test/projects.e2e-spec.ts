@@ -3,7 +3,9 @@ import { INestApplication } from '@nestjs/common';
 import request from 'supertest';
 import { App } from 'supertest/types.js';
 import { AppModule } from './../src/app.module.js';
+import { PrismaService } from './../src/prisma/prisma.service.js';
 
+const PUBLISHED_ID = 'dafc2486-6bc4-4734-aa49-c300dc4c38de';
 const DRAFT_ID = 'b444b5fa-3370-4a0c-87e7-adef1ad71b27';
 const UNKNOWN_ID = '00000000-0000-4000-8000-000000000000';
 
@@ -17,6 +19,21 @@ describe('Projects (e2e)', () => {
 
     app = moduleFixture.createNestApplication();
     await app.init();
+
+    const prisma = app.get(PrismaService);
+    await prisma.project.deleteMany();
+    await prisma.project.createMany({
+      data: [
+        {
+          id: PUBLISHED_ID,
+          slug: 'api-de-tarefas',
+          title: 'API de Tarefas',
+          summary: 'Uma API REST de lista de tarefas, com testes.',
+          published: true,
+        },
+        { id: DRAFT_ID, slug: 'vitrine-dev', title: 'Vitrine Dev' },
+      ],
+    });
   });
 
   afterEach(async () => {
