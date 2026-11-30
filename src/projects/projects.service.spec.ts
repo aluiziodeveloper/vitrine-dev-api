@@ -53,6 +53,18 @@ describe('ProjectsService', () => {
       expect(project.published).toBe(false);
       expect(service.findAll()).toHaveLength(3);
     });
+
+    it('generates the slug from the title', () => {
+      const project = service.create({ title: 'Gestão de Orçamento' });
+
+      expect(project.slug).toBe('gestao-de-orcamento');
+    });
+
+    it('adds a suffix when the slug is taken', () => {
+      const project = service.create({ title: 'Vitrine Dev' });
+
+      expect(project.slug).toBe('vitrine-dev-2');
+    });
   });
 
   describe('publish', () => {
