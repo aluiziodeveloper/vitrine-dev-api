@@ -16,9 +16,10 @@ const POSTGRES_ID = '01a23963-0863-737d-84d7-52434de4d601';
 
 describe('ProjectsService', () => {
   let service: ProjectsService;
+  let prisma: FakePrismaService;
 
   beforeEach(async () => {
-    const prisma = new FakePrismaService();
+    prisma = new FakePrismaService();
     const createdAt = new Date('2026-01-01T00:00:00Z');
     prisma.projects = [
       {
@@ -27,6 +28,7 @@ describe('ProjectsService', () => {
         title: 'API de Tarefas',
         summary: 'Uma API REST de lista de tarefas, com testes.',
         published: true,
+        featuredAt: null,
         createdAt,
         updatedAt: createdAt,
       },
@@ -36,6 +38,7 @@ describe('ProjectsService', () => {
         title: 'Vitrine Dev',
         summary: null,
         published: false,
+        featuredAt: null,
         createdAt,
         updatedAt: createdAt,
       },
@@ -201,6 +204,68 @@ describe('ProjectsService', () => {
       await service.unpublish(PUBLISHED_ID);
 
       expect((await service.findOne(PUBLISHED_ID)).published).toBe(false);
+    });
+
+    it('removes the highlight', async () => {
+      await service.feature(PUBLISHED_ID);
+
+      const project = await service.unpublish(PUBLISHED_ID);
+
+      expect(project.featuredAt).toBeNull();
+    });
+  });
+
+  describe('feature', () => {
+    it('features a published project', async () => {
+      const project = await service.feature(PUBLISHED_ID);
+
+      expect(project.featuredAt).toBeInstanceOf(Date);
+    });
+
+    it('keeps the date of a project that is already featured', async () => {
+      const first = await service.feature(PUBLISHED_ID);
+      const second = await service.feature(PUBLISHED_ID);
+
+      expect(second.featuredAt).toEqual(first.featuredAt);
+    });
+
+    it('refuses a draft', async () => {
+      await expect(service.feature(DRAFT_ID)).rejects.toThrow(
+        'Only published projects can be featured',
+      );
+    });
+
+    it('swaps the oldest featured project for the fourth one', async () => {
+      const featured = ['2026-01-01', '2026-02-01', '2026-03-01'];
+      for (const [index, day] of featured.entries()) {
+        prisma.projects.push({
+          ...prisma.projects[0],
+          id: `0000000${index}-0000-4000-8000-000000000000`,
+          slug: `destaque-${index}`,
+          featuredAt: new Date(day),
+        });
+      }
+
+      await service.feature(PUBLISHED_ID);
+
+      const stillFeatured = prisma.projects
+        .filter((project) => project.featuredAt !== null)
+        .map((project) => project.slug);
+      expect(stillFeatured).toEqual([
+        'api-de-tarefas',
+        'destaque-1',
+        'destaque-2',
+      ]);
+    });
+  });
+
+  describe('unfeature', () => {
+    it('removes the highlight', async () => {
+      await service.feature(PUBLISHED_ID);
+
+      const project = await service.unfeature(PUBLISHED_ID);
+
+      expect(project.featuredAt).toBeNull();
     });
   });
 

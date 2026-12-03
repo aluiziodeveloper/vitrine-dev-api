@@ -18,6 +18,8 @@ const withTechnologies = {
   technologies: { orderBy: { name: 'asc' } },
 } satisfies Prisma.ProjectInclude;
 
+const MAX_FEATURED = 3;
+
 export type ProjectWithTechnologies = Prisma.ProjectGetPayload<{
   include: typeof withTechnologies;
 }>;
@@ -56,7 +58,11 @@ export class ProjectsService {
     const [items, total] = await Promise.all([
       this.prisma.project.findMany({
         where,
-        orderBy: [{ createdAt: 'desc' }, { id: 'asc' }],
+        orderBy: [
+          { featuredAt: { sort: 'desc', nulls: 'last' } },
+          { createdAt: 'desc' },
+          { id: 'asc' },
+        ],
         skip: (page - 1) * pageSize,
         take: pageSize,
         include: withTechnologies,
@@ -117,11 +123,52 @@ export class ProjectsService {
     });
   }
 
+  async feature(id: string): Promise<ProjectWithTechnologies> {
+    const project = await this.findOne(id);
+    if (!project.published) {
+      throw new UnprocessableEntityException(
+        'Only published projects can be featured',
+      );
+    }
+    if (project.featuredAt) {
+      return project;
+    }
+    return this.prisma.$transaction(
+      async (tx) => {
+        const featured = await tx.project.findMany({
+          where: { featuredAt: { not: null } },
+          orderBy: { featuredAt: 'asc' },
+        });
+        if (featured.length >= MAX_FEATURED) {
+          await tx.project.update({
+            where: { id: featured[0].id },
+            data: { featuredAt: null },
+          });
+        }
+        return tx.project.update({
+          where: { id },
+          data: { featuredAt: new Date() },
+          include: withTechnologies,
+        });
+      },
+      { isolationLevel: 'Serializable' },
+    );
+  }
+
+  async unfeature(id: string): Promise<ProjectWithTechnologies> {
+    await this.findOne(id);
+    return this.prisma.project.update({
+      where: { id },
+      data: { featuredAt: null },
+      include: withTechnologies,
+    });
+  }
+
   async unpublish(id: string): Promise<ProjectWithTechnologies> {
     await this.findOne(id);
     return this.prisma.project.update({
       where: { id },
-      data: { published: false },
+      data: { published: false, featuredAt: null },
       include: withTechnologies,
     });
   }
