@@ -55,6 +55,12 @@ Content-Type: application/json
 ### Publica o projeto criado
 POST {{baseUrl}}/projects/{{createProject.response.body.id}}/publish
 
+### Destaca o projeto criado
+POST {{baseUrl}}/projects/{{createProject.response.body.id}}/feature
+
+### Tira o destaque do projeto criado
+POST {{baseUrl}}/projects/{{createProject.response.body.id}}/unfeature
+
 ### Despublica o projeto criado
 POST {{baseUrl}}/projects/{{createProject.response.body.id}}/unpublish
 
@@ -105,3 +111,7 @@ Content-Type: application/json
 
 ### Tenta publicar o rascunho, sem resumo e sem tecnologias (422)
 POST {{baseUrl}}/projects/{{draftId}}/publish
+
+
+### Tenta destacar o rascunho (422)
+POST {{baseUrl}}/projects/{{draftId}}/feature

@@ -65,6 +65,22 @@ export class ProjectsController {
     return this.projectsService.publish(id);
   }
 
+  @Post(':id/feature')
+  @HttpCode(HttpStatus.OK)
+  feature(
+    @Param('id', ParseUUIDPipe) id: string,
+  ): Promise<ProjectWithTechnologies> {
+    return this.projectsService.feature(id);
+  }
+
+  @Post(':id/unfeature')
+  @HttpCode(HttpStatus.OK)
+  unfeature(
+    @Param('id', ParseUUIDPipe) id: string,
+  ): Promise<ProjectWithTechnologies> {
+    return this.projectsService.unfeature(id);
+  }
+
   @Post(':id/unpublish')
   @HttpCode(HttpStatus.OK)
   unpublish(

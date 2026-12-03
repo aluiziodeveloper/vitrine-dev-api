@@ -244,4 +244,35 @@ describe('Projects (e2e)', () => {
         .expect(404);
     });
   });
+
+  describe('POST /projects/:id/feature', () => {
+    it('puts the featured project first in the portfolio', async () => {
+      const prisma = app.get(PrismaService);
+      await prisma.project.update({
+        where: { id: DRAFT_ID },
+        data: { published: true },
+      });
+      const before = await request(app.getHttpServer())
+        .get('/portfolio/projects')
+        .expect(200);
+      expect(before.body.items[0].id).toBe(DRAFT_ID);
+
+      await request(app.getHttpServer())
+        .post(`/projects/${PUBLISHED_ID}/feature`)
+        .expect(200);
+
+      const response = await request(app.getHttpServer())
+        .get('/portfolio/projects')
+        .expect(200);
+
+      expect(response.body.items[0].id).toBe(PUBLISHED_ID);
+      expect(response.body.items[0].featuredAt).not.toBeNull();
+    });
+
+    it('responds 422 for a draft', async () => {
+      await request(app.getHttpServer())
+        .post(`/projects/${DRAFT_ID}/feature`)
+        .expect(422);
+    });
+  });
 });

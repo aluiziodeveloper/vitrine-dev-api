@@ -5,6 +5,7 @@ interface ProjectWhere {
   published?: boolean;
   slug?: { startsWith: string };
   technologies?: { some: { name: string } };
+  featuredAt?: { not: null };
 }
 
 interface ProjectData {
@@ -12,6 +13,7 @@ interface ProjectData {
   title?: string;
   summary?: string | null;
   published?: boolean;
+  featuredAt?: Date | null;
   technologies?: { set: { id: string }[] };
 }
 
@@ -41,11 +43,12 @@ export class FakePrismaService {
   }
 
   private filterProjects(where: ProjectWhere = {}) {
-    const { published, slug, technologies } = where;
+    const { published, slug, technologies, featuredAt } = where;
     return this.projects.filter(
       (project) =>
         (published === undefined || project.published === published) &&
         (slug === undefined || project.slug.startsWith(slug.startsWith)) &&
+        (featuredAt === undefined || project.featuredAt !== null) &&
         (technologies === undefined ||
           this.technologies.some(
             (technology) =>
@@ -60,17 +63,28 @@ export class FakePrismaService {
     );
   }
 
+  $transaction = async <T>(fn: (tx: this) => Promise<T>): Promise<T> =>
+    fn(this);
+
   project = {
     findMany: async (
       args: {
         where?: ProjectWhere;
         include?: Include;
+        orderBy?: { featuredAt?: 'asc' };
         skip?: number;
         take?: number;
       } = {},
     ) => {
       const { skip = 0, take } = args;
-      return this.filterProjects(args.where)
+      const projects = this.filterProjects(args.where);
+      if (!Array.isArray(args.orderBy) && args.orderBy?.featuredAt) {
+        projects.sort(
+          (a, b) =>
+            (a.featuredAt?.getTime() ?? 0) - (b.featuredAt?.getTime() ?? 0),
+        );
+      }
+      return projects
         .slice(skip, take === undefined ? undefined : skip + take)
         .map((project) => this.include(project, args.include));
     },
@@ -99,6 +113,7 @@ export class FakePrismaService {
         title: args.data.title ?? '',
         summary: args.data.summary ?? null,
         published: args.data.published ?? false,
+        featuredAt: args.data.featuredAt ?? null,
         createdAt: now,
         updatedAt: now,
       };
