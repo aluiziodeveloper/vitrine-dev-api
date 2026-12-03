@@ -8,6 +8,8 @@ import { PrismaService } from './../src/prisma/prisma.service.js';
 const PUBLISHED_ID = 'dafc2486-6bc4-4734-aa49-c300dc4c38de';
 const DRAFT_ID = 'b444b5fa-3370-4a0c-87e7-adef1ad71b27';
 const UNKNOWN_ID = '00000000-0000-4000-8000-000000000000';
+const NESTJS_ID = '01a23963-0851-7165-94c0-51bd8c34d106';
+const POSTGRES_ID = '01a23963-0863-737d-84d7-52434de4d601';
 
 describe('Projects (e2e)', () => {
   let app: INestApplication<App>;
@@ -22,6 +24,13 @@ describe('Projects (e2e)', () => {
 
     const prisma = app.get(PrismaService);
     await prisma.project.deleteMany();
+    await prisma.technology.deleteMany();
+    await prisma.technology.createMany({
+      data: [
+        { id: NESTJS_ID, name: 'NestJS' },
+        { id: POSTGRES_ID, name: 'PostgreSQL' },
+      ],
+    });
     await prisma.project.createMany({
       data: [
         {
@@ -129,6 +138,32 @@ describe('Projects (e2e)', () => {
         .patch(`/projects/${DRAFT_ID}`)
         .send({ id: 'meu-id' })
         .expect(400);
+    });
+  });
+
+  describe('PUT /projects/:id/technologies', () => {
+    it('replaces the technologies of the project', async () => {
+      await request(app.getHttpServer())
+        .put(`/projects/${DRAFT_ID}/technologies`)
+        .send({ technologyIds: [POSTGRES_ID, NESTJS_ID] })
+        .expect(200);
+
+      const response = await request(app.getHttpServer())
+        .get(`/projects/${DRAFT_ID}`)
+        .expect(200);
+
+      expect(
+        response.body.technologies.map((t: { name: string }) => t.name),
+      ).toEqual(['NestJS', 'PostgreSQL']);
+    });
+
+    it('responds 400 for an unknown technology', async () => {
+      const response = await request(app.getHttpServer())
+        .put(`/projects/${DRAFT_ID}/technologies`)
+        .send({ technologyIds: [UNKNOWN_ID] })
+        .expect(400);
+
+      expect(response.body.message).toBe(`Unknown technologies: ${UNKNOWN_ID}`);
     });
   });
 });

@@ -18,3 +18,11 @@ export const listProjectsQuerySchema = z.object({
 });
 
 export type ListProjectsQuery = z.infer<typeof listProjectsQuerySchema>;
+
+export const setProjectTechnologiesSchema = z.strictObject({
+  technologyIds: z.array(z.uuid()),
+});
+
+export type SetProjectTechnologiesDto = z.infer<
+  typeof setProjectTechnologiesSchema
+>;

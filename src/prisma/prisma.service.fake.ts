@@ -11,25 +11,54 @@ interface ProjectData {
   title?: string;
   summary?: string | null;
   published?: boolean;
+  technologies?: { set: { id: string }[] };
+}
+
+interface Include {
+  technologies?: unknown;
 }
 
 export class FakePrismaService {
   projects: Project[] = [];
+  technologies: Technology[] = [];
+  links: { projectId: string; technologyId: string }[] = [];
+
+  private include(project: Project, include?: Include) {
+    if (!include?.technologies) {
+      return project;
+    }
+    const technologies = this.technologies
+      .filter((technology) =>
+        this.links.some(
+          (link) =>
+            link.projectId === project.id &&
+            link.technologyId === technology.id,
+        ),
+      )
+      .sort((a, b) => a.name.localeCompare(b.name));
+    return { ...project, technologies };
+  }
 
   project = {
-    findMany: async (args: { where?: ProjectWhere } = {}) => {
+    findMany: async (
+      args: { where?: ProjectWhere; include?: Include } = {},
+    ) => {
       const { published, slug } = args.where ?? {};
-      return this.projects.filter(
-        (project) =>
-          (published === undefined || project.published === published) &&
-          (slug === undefined || project.slug.startsWith(slug.startsWith)),
-      );
+      return this.projects
+        .filter(
+          (project) =>
+            (published === undefined || project.published === published) &&
+            (slug === undefined || project.slug.startsWith(slug.startsWith)),
+        )
+        .map((project) => this.include(project, args.include));
     },
 
-    findUnique: async (args: { where: { id: string } }) =>
-      this.projects.find((project) => project.id === args.where.id) ?? null,
+    findUnique: async (args: { where: { id: string }; include?: Include }) => {
+      const project = this.projects.find((item) => item.id === args.where.id);
+      return project ? this.include(project, args.include) : null;
+    },
 
-    create: async (args: { data: ProjectData }) => {
+    create: async (args: { data: ProjectData; include?: Include }) => {
       const now = new Date();
       const project: Project = {
         id: randomUUID(),
@@ -41,16 +70,36 @@ export class FakePrismaService {
         updatedAt: now,
       };
       this.projects.push(project);
-      return project;
+      return this.include(project, args.include);
     },
 
-    update: async (args: { where: { id: string }; data: ProjectData }) => {
+    update: async (args: {
+      where: { id: string };
+      data: ProjectData;
+      include?: Include;
+    }) => {
       const project = this.projects.find((item) => item.id === args.where.id);
       if (!project) {
         throw new Error(`FakePrismaService: no project ${args.where.id}`);
       }
-      Object.assign(project, args.data, { updatedAt: new Date() });
-      return project;
+      const { technologies, ...data } = args.data;
+      if (technologies) {
+        for (const { id } of technologies.set) {
+          if (!this.technologies.some((technology) => technology.id === id)) {
+            throw new Error(`FakePrismaService: no technology ${id}`);
+          }
+        }
+        this.links = this.links
+          .filter((link) => link.projectId !== project.id)
+          .concat(
+            technologies.set.map(({ id }) => ({
+              projectId: project.id,
+              technologyId: id,
+            })),
+          );
+      }
+      Object.assign(project, data, { updatedAt: new Date() });
+      return this.include(project, args.include);
     },
 
     delete: async (args: { where: { id: string } }) => {
@@ -60,14 +109,20 @@ export class FakePrismaService {
       if (index === -1) {
         throw new Error(`FakePrismaService: no project ${args.where.id}`);
       }
+      this.links = this.links.filter(
+        (link) => link.projectId !== args.where.id,
+      );
       return this.projects.splice(index, 1)[0];
     },
   };
 
-  technologies: Technology[] = [];
-
   technology = {
-    findMany: async () => [...this.technologies],
+    findMany: async (args: { where?: { id?: { in: string[] } } } = {}) => {
+      const ids = args.where?.id?.in;
+      return this.technologies.filter(
+        (technology) => ids === undefined || ids.includes(technology.id),
+      );
+    },
 
     // The name column is citext in the database: the comparison ignores case.
     findUnique: async (args: { where: { id?: string; name?: string } }) => {
@@ -99,6 +154,9 @@ export class FakePrismaService {
       if (index === -1) {
         throw new Error(`FakePrismaService: no technology ${args.where.id}`);
       }
+      this.links = this.links.filter(
+        (link) => link.technologyId !== args.where.id,
+      );
       return this.technologies.splice(index, 1)[0];
     },
   };
