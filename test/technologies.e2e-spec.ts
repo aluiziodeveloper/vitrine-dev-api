@@ -3,7 +3,14 @@ import { INestApplication } from '@nestjs/common';
 import request from 'supertest';
 import { App } from 'supertest/types.js';
 import { AppModule } from './../src/app.module.js';
+import { Prisma } from './../src/generated/prisma/client.js';
 import { PrismaService } from './../src/prisma/prisma.service.js';
+
+const prismaError = (code: string) =>
+  new Prisma.PrismaClientKnownRequestError('Prisma error', {
+    code,
+    clientVersion: '7.10.1',
+  });
 
 describe('Technologies (e2e)', () => {
   let app: INestApplication<App>;
@@ -61,5 +68,33 @@ describe('Technologies (e2e)', () => {
       .post('/technologies')
       .send({ name: '   ' })
       .expect(400);
+  });
+
+  it('responds 409 when the database refuses a repeated name', async () => {
+    const prisma = app.get(PrismaService);
+    vi.spyOn(prisma.technology, 'create').mockRejectedValueOnce(
+      prismaError('P2002'),
+    );
+
+    const response = await request(app.getHttpServer())
+      .post('/technologies')
+      .send({ name: 'Docker' })
+      .expect(409);
+
+    expect(response.body.message).toBe(
+      'A record with the same unique value already exists',
+    );
+  });
+
+  it('responds 404 when the record is gone before the removal', async () => {
+    const prisma = app.get(PrismaService);
+    const docker = await prisma.technology.create({ data: { name: 'Docker' } });
+    vi.spyOn(prisma.technology, 'delete').mockRejectedValueOnce(
+      prismaError('P2025'),
+    );
+
+    await request(app.getHttpServer())
+      .delete(`/technologies/${docker.id}`)
+      .expect(404);
   });
 });
