@@ -11,6 +11,7 @@ import {
   Query,
   Res,
 } from '@nestjs/common';
+import { Throttle } from '@nestjs/throttler';
 import type { Response } from 'express';
 import type { Page } from '../common/pagination.js';
 import type { ContactMessage } from '../generated/prisma/client.js';
@@ -27,6 +28,7 @@ export class ContactController {
   constructor(private readonly contactService: ContactService) {}
 
   @Public()
+  @Throttle({ default: { limit: 5, ttl: 60_000 } })
   @Post()
   async create(
     @Body({ schema: createContactMessageSchema })

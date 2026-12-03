@@ -44,6 +44,22 @@ describe('Contact messages (e2e)', () => {
     );
   });
 
+  it('blocks the sixth message within a minute (rnf03)', async () => {
+    for (let attempt = 1; attempt <= 5; attempt++) {
+      await request(app.getHttpServer())
+        .post('/contact-messages')
+        .send(message)
+        .expect(201);
+    }
+
+    const response = await request(app.getHttpServer())
+      .post('/contact-messages')
+      .send(message)
+      .expect(429);
+
+    expect(response.headers['retry-after']).toMatch(/^\d+$/);
+  });
+
   it('rejects an invalid e-mail and a short text', async () => {
     const response = await request(app.getHttpServer())
       .post('/contact-messages')
