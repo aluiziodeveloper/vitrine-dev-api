@@ -1,0 +1,56 @@
+import { PasswordHasher } from '@nestjs/authentication';
+import { Test, TestingModule } from '@nestjs/testing';
+import { PrismaService } from '../prisma/prisma.service.js';
+import { FakePrismaService } from '../prisma/prisma.service.fake.js';
+import { UsersService } from './users.service.js';
+
+const EMAIL = 'dono@exemplo.com';
+const PASSWORD = 'uma senha bem comprida';
+
+describe('UsersService', () => {
+  let service: UsersService;
+  let prisma: FakePrismaService;
+
+  beforeEach(async () => {
+    prisma = new FakePrismaService();
+    const module: TestingModule = await Test.createTestingModule({
+      providers: [
+        UsersService,
+        { provide: PrismaService, useValue: prisma },
+        { provide: PasswordHasher, useValue: new PasswordHasher({ logN: 10 }) },
+      ],
+    }).compile();
+
+    service = module.get<UsersService>(UsersService);
+  });
+
+  it('should be defined', () => {
+    expect(service).toBeDefined();
+  });
+
+  it('stores a hash, never the password (rn07)', async () => {
+    const user = await service.create(EMAIL, PASSWORD);
+
+    expect(user).not.toHaveProperty('passwordHash');
+    expect(prisma.users[0].passwordHash).toMatch(/^\$scrypt\$/);
+    expect(prisma.users[0].passwordHash).not.toContain(PASSWORD);
+  });
+
+  it('finds the user with the right password', async () => {
+    const created = await service.create(EMAIL, PASSWORD);
+
+    expect(await service.verifyPassword(EMAIL, PASSWORD)).toEqual(created);
+  });
+
+  it('refuses a wrong password', async () => {
+    await service.create(EMAIL, PASSWORD);
+
+    expect(
+      await service.verifyPassword(EMAIL, 'outra senha qualquer'),
+    ).toBeNull();
+  });
+
+  it('refuses an unknown email', async () => {
+    expect(await service.verifyPassword(EMAIL, PASSWORD)).toBeNull();
+  });
+});

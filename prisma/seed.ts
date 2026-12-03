@@ -1,4 +1,5 @@
 import 'dotenv/config';
+import { PasswordHasher } from '@nestjs/authentication';
 import { PrismaPg } from '@prisma/adapter-pg';
 import { PrismaClient } from '../src/generated/prisma/client.js';
 
@@ -45,4 +46,19 @@ for (const { technologies, ...project } of projects) {
 console.log(
   `Seed: ${technologies.length} technologies, ${projects.length} projects.`,
 );
+
+const { OWNER_EMAIL, OWNER_PASSWORD } = process.env;
+if (!OWNER_EMAIL || !OWNER_PASSWORD) {
+  console.log('Seed: OWNER_EMAIL or OWNER_PASSWORD not set, no owner.');
+} else if (OWNER_PASSWORD.length < 12) {
+  throw new Error('OWNER_PASSWORD needs at least 12 characters');
+} else {
+  const passwordHash = await new PasswordHasher().hash(OWNER_PASSWORD);
+  await prisma.user.upsert({
+    where: { email: OWNER_EMAIL },
+    update: { passwordHash },
+    create: { email: OWNER_EMAIL, passwordHash },
+  });
+  console.log(`Seed: owner ${OWNER_EMAIL}.`);
+}
 await prisma.$disconnect();
