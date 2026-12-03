@@ -50,6 +50,12 @@ describe('UsersService', () => {
     ).toBeNull();
   });
 
+  it('finds a user by id, without the hash', async () => {
+    const created = await service.create(EMAIL, PASSWORD);
+
+    expect(await service.findById(created.id)).toEqual(created);
+  });
+
   it('refuses an unknown email', async () => {
     expect(await service.verifyPassword(EMAIL, PASSWORD)).toBeNull();
   });

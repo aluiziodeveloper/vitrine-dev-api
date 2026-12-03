@@ -1,3 +1,4 @@
+import { Public } from '@nestjs/authentication';
 import { Controller, Get, Param, Query } from '@nestjs/common';
 import type { Page } from '../common/pagination.js';
 import {
@@ -9,6 +10,7 @@ import {
   ProjectsService,
 } from './projects.service.js';
 
+@Public()
 @Controller('portfolio')
 export class PortfolioController {
   constructor(private readonly projectsService: ProjectsService) {}

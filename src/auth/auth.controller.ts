@@ -1,4 +1,8 @@
-import { type AccessTokenResult, TokenService } from '@nestjs/authentication';
+import {
+  type AccessTokenResult,
+  Public,
+  TokenService,
+} from '@nestjs/authentication';
 import {
   Body,
   Controller,
@@ -17,6 +21,7 @@ export class AuthController {
     private readonly tokenService: TokenService,
   ) {}
 
+  @Public()
   @Post('sign-in')
   @HttpCode(HttpStatus.OK)
   async signIn(

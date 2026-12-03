@@ -4,12 +4,12 @@ import { ConfigService } from '@nestjs/config';
 import type { Env } from '../config/env.js';
 import { UsersModule } from '../users/users.module.js';
 import { AuthController } from './auth.controller.js';
+import { JwtAuth } from './jwt-auth.provider.js';
 
 @Module({
   imports: [
     UsersModule,
     AuthenticationModule.forRootAsync({
-      globalGuard: false,
       inject: [ConfigService],
       useFactory: (config: ConfigService<Env, true>) => ({
         accessToken: {
@@ -23,5 +23,6 @@ import { AuthController } from './auth.controller.js';
     }),
   ],
   controllers: [AuthController],
+  providers: [JwtAuth],
 })
 export class AuthModule {}
