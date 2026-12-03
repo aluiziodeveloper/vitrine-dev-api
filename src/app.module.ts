@@ -5,11 +5,13 @@ import { AppController } from './app.controller.js';
 import { AppService } from './app.service.js';
 import { validateEnv } from './config/env.js';
 import { ProjectsModule } from './projects/projects.module.js';
+import { TechnologiesModule } from './technologies/technologies.module.js';
 
 @Module({
   imports: [
     ConfigModule.forRoot({ isGlobal: true, validate: validateEnv }),
     ProjectsModule,
+    TechnologiesModule,
   ],
   controllers: [AppController],
   providers: [
