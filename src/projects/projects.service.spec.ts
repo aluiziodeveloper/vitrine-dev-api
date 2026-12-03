@@ -86,11 +86,42 @@ describe('ProjectsService', () => {
 
   describe('findPublished', () => {
     it('returns only the published projects', async () => {
-      const projects = await service.findPublished();
+      const page = await service.findPublished({ page: 1, pageSize: 10 });
 
-      expect(projects.map((project) => project.slug)).toEqual([
+      expect(page.items.map((project) => project.slug)).toEqual([
         'api-de-tarefas',
       ]);
+      expect(page.total).toBe(1);
+    });
+
+    it('filters by technology, ignoring case', async () => {
+      await service.setTechnologies(PUBLISHED_ID, [NESTJS_ID]);
+      const query = { page: 1, pageSize: 10 };
+
+      const nest = await service.findPublished({
+        ...query,
+        technology: 'nestjs',
+      });
+      const postgres = await service.findPublished({
+        ...query,
+        technology: 'PostgreSQL',
+      });
+
+      expect(nest.total).toBe(1);
+      expect(postgres.total).toBe(0);
+    });
+
+    it('returns the requested page and the total', async () => {
+      for (const title of ['Projeto A', 'Projeto B']) {
+        const project = await service.create({ title, summary: 'Resumo.' });
+        await service.setTechnologies(project.id, [NESTJS_ID]);
+        await service.publish(project.id);
+      }
+
+      const page = await service.findPublished({ page: 2, pageSize: 2 });
+
+      expect(page.items).toHaveLength(1);
+      expect(page.total).toBe(3);
     });
   });
 

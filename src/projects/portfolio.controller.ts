@@ -1,4 +1,9 @@
-import { Controller, Get, Param } from '@nestjs/common';
+import { Controller, Get, Param, Query } from '@nestjs/common';
+import type { Page } from '../common/pagination.js';
+import {
+  type PortfolioQuery,
+  portfolioQuerySchema,
+} from './project.schemas.js';
 import {
   type ProjectWithTechnologies,
   ProjectsService,
@@ -9,8 +14,10 @@ export class PortfolioController {
   constructor(private readonly projectsService: ProjectsService) {}
 
   @Get('projects')
-  findPublished(): Promise<ProjectWithTechnologies[]> {
-    return this.projectsService.findPublished();
+  findPublished(
+    @Query({ schema: portfolioQuerySchema }) query: PortfolioQuery,
+  ): Promise<Page<ProjectWithTechnologies>> {
+    return this.projectsService.findPublished(query);
   }
 
   @Get('projects/:slug')
