@@ -1,0 +1,38 @@
+# Coleção de requisições das tecnologias.
+# Rode a API antes: npm run start:dev
+
+@baseUrl = http://localhost:3000
+
+### Lista as tecnologias, em ordem alfabética
+GET {{baseUrl}}/technologies
+
+### Cadastra uma tecnologia
+# @name createTechnology
+POST {{baseUrl}}/technologies
+Content-Type: application/json
+
+{
+  "name": "Docker"
+}
+
+### Mostra a tecnologia que acabou de ser cadastrada
+GET {{baseUrl}}/technologies/{{createTechnology.response.body.id}}
+
+### Tenta cadastrar o mesmo nome, com outras maiúsculas (409)
+POST {{baseUrl}}/technologies
+Content-Type: application/json
+
+{
+  "name": "docker"
+}
+
+### Remove a tecnologia cadastrada
+DELETE {{baseUrl}}/technologies/{{createTechnology.response.body.id}}
+
+### Tenta cadastrar um nome vazio (400)
+POST {{baseUrl}}/technologies
+Content-Type: application/json
+
+{
+  "name": "   "
+}

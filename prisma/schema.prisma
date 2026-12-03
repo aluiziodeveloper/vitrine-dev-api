@@ -23,3 +23,11 @@ model Project {
 
   @@map("projects")
 }
+
+model Technology {
+  id        String   @id @default(uuid(7)) @db.Uuid
+  name      String   @unique @db.Citext
+  createdAt DateTime @default(now())
+
+  @@map("technologies")
+}

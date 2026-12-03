@@ -1,5 +1,5 @@
 import { randomUUID } from 'node:crypto';
-import type { Project } from '../generated/prisma/client.js';
+import type { Project, Technology } from '../generated/prisma/client.js';
 
 interface ProjectWhere {
   published?: boolean;
@@ -61,6 +61,45 @@ export class FakePrismaService {
         throw new Error(`FakePrismaService: no project ${args.where.id}`);
       }
       return this.projects.splice(index, 1)[0];
+    },
+  };
+
+  technologies: Technology[] = [];
+
+  technology = {
+    findMany: async () => [...this.technologies],
+
+    // The name column is citext in the database: the comparison ignores case.
+    findUnique: async (args: { where: { id?: string; name?: string } }) => {
+      const { id, name } = args.where;
+      return (
+        this.technologies.find(
+          (technology) =>
+            (id === undefined || technology.id === id) &&
+            (name === undefined ||
+              technology.name.toLowerCase() === name.toLowerCase()),
+        ) ?? null
+      );
+    },
+
+    create: async (args: { data: { name: string } }) => {
+      const technology: Technology = {
+        id: randomUUID(),
+        name: args.data.name,
+        createdAt: new Date(),
+      };
+      this.technologies.push(technology);
+      return technology;
+    },
+
+    delete: async (args: { where: { id: string } }) => {
+      const index = this.technologies.findIndex(
+        (technology) => technology.id === args.where.id,
+      );
+      if (index === -1) {
+        throw new Error(`FakePrismaService: no technology ${args.where.id}`);
+      }
+      return this.technologies.splice(index, 1)[0];
     },
   };
 }
