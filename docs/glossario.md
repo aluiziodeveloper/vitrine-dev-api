@@ -7,13 +7,16 @@ Os termos do projeto em português, como aparecem nas conversas e na documentaç
 | Vitrine             | `vitrine-dev-api` | A API do portfólio: guarda os projetos, as tecnologias e as mensagens de contato                                                                     |
 | Dono                | `Owner`           | A pessoa dona do portfólio; a única que cria, altera e publica                                                                                       |
 | Visitante           | —                 | Quem acessa o portfólio sem login; só lê o que está publicado e envia mensagens                                                                      |
+| Portfólio           | `portfolio`       | A parte pública da Vitrine: os projetos publicados, como o visitante os vê                                                                           |
 | Projeto             | `Project`         | Um trabalho do dono, com título, resumo, descrição e tecnologias                                                                                     |
 | Título              | `title`           | O nome do projeto, como aparece no portfólio; de 1 a 100 caracteres                                                                                  |
 | Resumo              | `summary`         | Uma frase sobre o projeto, de até 280 caracteres; pode faltar enquanto ele é rascunho                                                                |
 | Slug                | `slug`            | O nome do projeto no endereço, como `api-de-tarefas`: minúsculas, sem acento, com hífen; único, e `projeto` quando o título não tem letra nem número |
-| Publicar            | `publish`         | Tornar um projeto visível para o visitante                                                                                                           |
+| Publicar            | `publish`         | Tornar um projeto visível para o visitante; exige resumo e pelo menos uma tecnologia                                                                 |
+| Despublicar         | `unpublish`       | Voltar um projeto publicado a rascunho; ele perde o destaque                                                                                         |
 | Rascunho            | `draft`           | Projeto ainda não publicado; ou texto sugerido pela IA, que espera a aprovação do dono                                                               |
-| Destaque            | `featured`        | Projeto mostrado primeiro no portfólio; no máximo três                                                                                               |
-| Tecnologia          | `Technology`      | Ferramenta usada num projeto, como NestJS ou PostgreSQL                                                                                              |
-| Mensagem de contato | `ContactMessage`  | O que o visitante envia pelo formulário do portfólio                                                                                                 |
+| Destaque            | `featured`        | Projeto mostrado primeiro no portfólio; no máximo três, e destacar o quarto tira o destaque do mais antigo                                           |
+| Tecnologia          | `Technology`      | Ferramenta usada num projeto, como NestJS ou PostgreSQL; o nome é único, sem diferenciar maiúsculas                                                  |
+| Mensagem de contato | `ContactMessage`  | O que o visitante envia pelo formulário do portfólio: nome, e-mail válido e texto de 10 a 2.000 caracteres                                           |
+| Arquivar            | `archive`         | Tirar uma mensagem de contato da caixa de entrada, sem apagar                                                                                        |
 | Triagem             | `triage`          | A classificação da mensagem de contato feita pela IA: proposta, dúvida, elogio ou spam                                                               |
