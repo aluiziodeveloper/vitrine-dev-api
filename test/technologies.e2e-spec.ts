@@ -1,10 +1,10 @@
 import { Test, TestingModule } from '@nestjs/testing';
 import { INestApplication } from '@nestjs/common';
-import request from 'supertest';
 import { App } from 'supertest/types.js';
 import { AppModule } from './../src/app.module.js';
 import { Prisma } from './../src/generated/prisma/client.js';
 import { PrismaService } from './../src/prisma/prisma.service.js';
+import { type OwnerRequests, signInAsOwner } from './owner.js';
 
 const prismaError = (code: string) =>
   new Prisma.PrismaClientKnownRequestError('Prisma error', {
@@ -14,6 +14,7 @@ const prismaError = (code: string) =>
 
 describe('Technologies (e2e)', () => {
   let app: INestApplication<App>;
+  let owner: OwnerRequests;
 
   beforeEach(async () => {
     const moduleFixture: TestingModule = await Test.createTestingModule({
@@ -22,6 +23,7 @@ describe('Technologies (e2e)', () => {
 
     app = moduleFixture.createNestApplication();
     await app.init();
+    owner = await signInAsOwner(app);
 
     const prisma = app.get(PrismaService);
     await prisma.technology.deleteMany();
@@ -35,9 +37,7 @@ describe('Technologies (e2e)', () => {
   });
 
   it('lists the technologies in alphabetical order', async () => {
-    const response = await request(app.getHttpServer())
-      .get('/technologies')
-      .expect(200);
+    const response = await owner.get('/technologies').expect(200);
 
     expect(
       response.body.map((technology: { name: string }) => technology.name),
@@ -45,7 +45,7 @@ describe('Technologies (e2e)', () => {
   });
 
   it('creates a technology', async () => {
-    const response = await request(app.getHttpServer())
+    const response = await owner
       .post('/technologies')
       .send({ name: ' Docker ' })
       .expect(201);
@@ -55,7 +55,7 @@ describe('Technologies (e2e)', () => {
   });
 
   it('responds 409 for a name that differs only in case', async () => {
-    const response = await request(app.getHttpServer())
+    const response = await owner
       .post('/technologies')
       .send({ name: 'nestjs' })
       .expect(409);
@@ -64,10 +64,7 @@ describe('Technologies (e2e)', () => {
   });
 
   it('rejects an empty name', async () => {
-    await request(app.getHttpServer())
-      .post('/technologies')
-      .send({ name: '   ' })
-      .expect(400);
+    await owner.post('/technologies').send({ name: '   ' }).expect(400);
   });
 
   it('responds 409 when the database refuses a repeated name', async () => {
@@ -76,7 +73,7 @@ describe('Technologies (e2e)', () => {
       prismaError('P2002'),
     );
 
-    const response = await request(app.getHttpServer())
+    const response = await owner
       .post('/technologies')
       .send({ name: 'Docker' })
       .expect(409);
@@ -93,8 +90,6 @@ describe('Technologies (e2e)', () => {
       prismaError('P2025'),
     );
 
-    await request(app.getHttpServer())
-      .delete(`/technologies/${docker.id}`)
-      .expect(404);
+    await owner.delete(`/technologies/${docker.id}`).expect(404);
   });
 });

@@ -56,4 +56,54 @@ describe('Auth (e2e)', () => {
 
     expect(response.body.message).toBe('Invalid email or password');
   });
+
+  describe('the owner routes (rn06)', () => {
+    async function signIn() {
+      const response = await request(app.getHttpServer())
+        .post('/auth/sign-in')
+        .send(owner)
+        .expect(200);
+      return response.body.accessToken as string;
+    }
+
+    it('refuses a request without a token', async () => {
+      const response = await request(app.getHttpServer())
+        .get('/projects')
+        .expect(401);
+
+      expect(response.headers['www-authenticate']).toBe('Bearer realm="api"');
+    });
+
+    it('accepts the token from the sign-in', async () => {
+      const token = await signIn();
+
+      await request(app.getHttpServer())
+        .get('/projects')
+        .auth(token, { type: 'bearer' })
+        .expect(200);
+    });
+
+    it('refuses a token whose payload was changed', async () => {
+      const [header, payload, signature] = (await signIn()).split('.');
+      const claims = JSON.parse(Buffer.from(payload, 'base64url').toString());
+      const longer = Buffer.from(
+        JSON.stringify({ ...claims, exp: claims.exp + 86_400 }),
+      ).toString('base64url');
+
+      await request(app.getHttpServer())
+        .get('/projects')
+        .auth(`${header}.${longer}.${signature}`, { type: 'bearer' })
+        .expect(401);
+    });
+
+    it('refuses the token of an owner that no longer exists', async () => {
+      const token = await signIn();
+      await app.get(PrismaService).user.deleteMany();
+
+      await request(app.getHttpServer())
+        .get('/projects')
+        .auth(token, { type: 'bearer' })
+        .expect(401);
+    });
+  });
 });

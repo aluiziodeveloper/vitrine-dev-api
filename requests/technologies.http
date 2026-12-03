@@ -3,12 +3,24 @@
 
 @baseUrl = http://localhost:3000
 
+### Entra como dono (as rotas do dono pedem o token)
+# @name signIn
+POST {{baseUrl}}/auth/sign-in
+Content-Type: application/json
+
+{
+  "email": "dono@exemplo.com",
+  "password": "troque-esta-senha"
+}
+
 ### Lista as tecnologias, em ordem alfabética
 GET {{baseUrl}}/technologies
+Authorization: Bearer {{signIn.response.body.accessToken}}
 
 ### Cadastra uma tecnologia
 # @name createTechnology
 POST {{baseUrl}}/technologies
+Authorization: Bearer {{signIn.response.body.accessToken}}
 Content-Type: application/json
 
 {
@@ -17,9 +29,11 @@ Content-Type: application/json
 
 ### Mostra a tecnologia que acabou de ser cadastrada
 GET {{baseUrl}}/technologies/{{createTechnology.response.body.id}}
+Authorization: Bearer {{signIn.response.body.accessToken}}
 
 ### Tenta cadastrar o mesmo nome, com outras maiúsculas (409)
 POST {{baseUrl}}/technologies
+Authorization: Bearer {{signIn.response.body.accessToken}}
 Content-Type: application/json
 
 {
@@ -28,9 +42,11 @@ Content-Type: application/json
 
 ### Remove a tecnologia cadastrada
 DELETE {{baseUrl}}/technologies/{{createTechnology.response.body.id}}
+Authorization: Bearer {{signIn.response.body.accessToken}}
 
 ### Tenta cadastrar um nome vazio (400)
 POST {{baseUrl}}/technologies
+Authorization: Bearer {{signIn.response.body.accessToken}}
 Content-Type: application/json
 
 {

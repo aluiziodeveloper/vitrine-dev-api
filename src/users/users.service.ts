@@ -20,6 +20,13 @@ export class UsersService {
     });
   }
 
+  findById(id: string): Promise<PublicUser | null> {
+    return this.prisma.user.findUnique({
+      where: { id },
+      omit: { passwordHash: true },
+    });
+  }
+
   /** The user, or `null` for a wrong email or password. */
   async verifyPassword(
     email: string,

@@ -4,6 +4,7 @@ import request from 'supertest';
 import { App } from 'supertest/types.js';
 import { AppModule } from './../src/app.module.js';
 import { PrismaService } from './../src/prisma/prisma.service.js';
+import { type OwnerRequests, signInAsOwner } from './owner.js';
 
 const PUBLISHED_ID = 'dafc2486-6bc4-4734-aa49-c300dc4c38de';
 const DRAFT_ID = 'b444b5fa-3370-4a0c-87e7-adef1ad71b27';
@@ -13,6 +14,7 @@ const POSTGRES_ID = '01a23963-0863-737d-84d7-52434de4d601';
 
 describe('Projects (e2e)', () => {
   let app: INestApplication<App>;
+  let owner: OwnerRequests;
 
   beforeEach(async () => {
     const moduleFixture: TestingModule = await Test.createTestingModule({
@@ -21,6 +23,7 @@ describe('Projects (e2e)', () => {
 
     app = moduleFixture.createNestApplication();
     await app.init();
+    owner = await signInAsOwner(app);
 
     const prisma = app.get(PrismaService);
     await prisma.project.deleteMany();
@@ -55,32 +58,26 @@ describe('Projects (e2e)', () => {
 
   describe('GET /projects', () => {
     it('lists the projects', async () => {
-      const response = await request(app.getHttpServer())
-        .get('/projects')
-        .expect(200);
+      const response = await owner.get('/projects').expect(200);
 
       expect(response.body).toHaveLength(2);
     });
 
     it('filters by the published flag', async () => {
-      const response = await request(app.getHttpServer())
-        .get('/projects?published=false')
-        .expect(200);
+      const response = await owner.get('/projects?published=false').expect(200);
 
       expect(response.body).toHaveLength(1);
       expect(response.body[0].id).toBe(DRAFT_ID);
     });
 
     it('rejects a flag that is not a boolean', async () => {
-      await request(app.getHttpServer())
-        .get('/projects?published=sim')
-        .expect(400);
+      await owner.get('/projects?published=sim').expect(400);
     });
   });
 
   describe('POST /projects', () => {
     it('creates a project', async () => {
-      const response = await request(app.getHttpServer())
+      const response = await owner
         .post('/projects')
         .send({ title: '  Blog Pessoal  ' })
         .expect(201);
@@ -95,7 +92,7 @@ describe('Projects (e2e)', () => {
     });
 
     it('rejects a project without a title', async () => {
-      const response = await request(app.getHttpServer())
+      const response = await owner
         .post('/projects')
         .send({ summary: 'Falta o título.' })
         .expect(400);
@@ -106,7 +103,7 @@ describe('Projects (e2e)', () => {
     });
 
     it('rejects unknown fields', async () => {
-      await request(app.getHttpServer())
+      await owner
         .post('/projects')
         .send({ title: 'Portfólio', published: true })
         .expect(400);
@@ -115,7 +112,7 @@ describe('Projects (e2e)', () => {
 
   describe('GET /projects/:id', () => {
     it('rejects an id that is not a UUID', async () => {
-      const response = await request(app.getHttpServer())
+      const response = await owner
         .get('/projects/nao-existe')
         .set('X-Request-Id', 'pedido-123')
         .expect(400);
@@ -130,15 +127,13 @@ describe('Projects (e2e)', () => {
     });
 
     it('responds 404 for an unknown project', async () => {
-      await request(app.getHttpServer())
-        .get(`/projects/${UNKNOWN_ID}`)
-        .expect(404);
+      await owner.get(`/projects/${UNKNOWN_ID}`).expect(404);
     });
   });
 
   describe('PATCH /projects/:id', () => {
     it('clears the summary with null', async () => {
-      const response = await request(app.getHttpServer())
+      const response = await owner
         .patch(`/projects/${DRAFT_ID}`)
         .send({ summary: null })
         .expect(200);
@@ -147,7 +142,7 @@ describe('Projects (e2e)', () => {
     });
 
     it('rejects a change to the id', async () => {
-      await request(app.getHttpServer())
+      await owner
         .patch(`/projects/${DRAFT_ID}`)
         .send({ id: 'meu-id' })
         .expect(400);
@@ -156,14 +151,12 @@ describe('Projects (e2e)', () => {
 
   describe('PUT /projects/:id/technologies', () => {
     it('replaces the technologies of the project', async () => {
-      await request(app.getHttpServer())
+      await owner
         .put(`/projects/${DRAFT_ID}/technologies`)
         .send({ technologyIds: [POSTGRES_ID, NESTJS_ID] })
         .expect(200);
 
-      const response = await request(app.getHttpServer())
-        .get(`/projects/${DRAFT_ID}`)
-        .expect(200);
+      const response = await owner.get(`/projects/${DRAFT_ID}`).expect(200);
 
       expect(
         response.body.technologies.map((t: { name: string }) => t.name),
@@ -171,7 +164,7 @@ describe('Projects (e2e)', () => {
     });
 
     it('responds 400 for an unknown technology', async () => {
-      const response = await request(app.getHttpServer())
+      const response = await owner
         .put(`/projects/${DRAFT_ID}/technologies`)
         .send({ technologyIds: [UNKNOWN_ID] })
         .expect(400);
@@ -182,7 +175,7 @@ describe('Projects (e2e)', () => {
 
   describe('POST /projects/:id/publish', () => {
     it('responds 422 when the project is incomplete', async () => {
-      const response = await request(app.getHttpServer())
+      const response = await owner
         .post(`/projects/${DRAFT_ID}/publish`)
         .expect(422);
 
@@ -192,16 +185,16 @@ describe('Projects (e2e)', () => {
     });
 
     it('publishes a complete project', async () => {
-      await request(app.getHttpServer())
+      await owner
         .patch(`/projects/${DRAFT_ID}`)
         .send({ summary: 'A API do meu portfólio.' })
         .expect(200);
-      await request(app.getHttpServer())
+      await owner
         .put(`/projects/${DRAFT_ID}/technologies`)
         .send({ technologyIds: [NESTJS_ID] })
         .expect(200);
 
-      const response = await request(app.getHttpServer())
+      const response = await owner
         .post(`/projects/${DRAFT_ID}/publish`)
         .expect(200);
 
@@ -266,9 +259,7 @@ describe('Projects (e2e)', () => {
         .expect(200);
       expect(before.body.items[0].id).toBe(DRAFT_ID);
 
-      await request(app.getHttpServer())
-        .post(`/projects/${PUBLISHED_ID}/feature`)
-        .expect(200);
+      await owner.post(`/projects/${PUBLISHED_ID}/feature`).expect(200);
 
       const response = await request(app.getHttpServer())
         .get('/portfolio/projects')
@@ -279,9 +270,7 @@ describe('Projects (e2e)', () => {
     });
 
     it('responds 422 for a draft', async () => {
-      await request(app.getHttpServer())
-        .post(`/projects/${DRAFT_ID}/feature`)
-        .expect(422);
+      await owner.post(`/projects/${DRAFT_ID}/feature`).expect(422);
     });
   });
 });

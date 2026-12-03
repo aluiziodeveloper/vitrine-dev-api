@@ -4,6 +4,7 @@ import request from 'supertest';
 import { App } from 'supertest/types.js';
 import { AppModule } from './../src/app.module.js';
 import { PrismaService } from './../src/prisma/prisma.service.js';
+import { type OwnerRequests, signInAsOwner } from './owner.js';
 
 const message = {
   name: 'Ana Souza',
@@ -13,6 +14,7 @@ const message = {
 
 describe('Contact messages (e2e)', () => {
   let app: INestApplication<App>;
+  let owner: OwnerRequests;
 
   beforeEach(async () => {
     const moduleFixture: TestingModule = await Test.createTestingModule({
@@ -21,6 +23,7 @@ describe('Contact messages (e2e)', () => {
 
     app = moduleFixture.createNestApplication();
     await app.init();
+    owner = await signInAsOwner(app);
 
     await app.get(PrismaService).contactMessage.deleteMany();
   });
@@ -59,14 +62,12 @@ describe('Contact messages (e2e)', () => {
       .send(message)
       .expect(201);
 
-    await request(app.getHttpServer())
+    await owner
       .post(`/contact-messages/${created.body.id}/archive`)
       .expect(200);
 
-    const inbox = await request(app.getHttpServer())
-      .get('/contact-messages')
-      .expect(200);
-    const archived = await request(app.getHttpServer())
+    const inbox = await owner.get('/contact-messages').expect(200);
+    const archived = await owner
       .get('/contact-messages?archived=true')
       .expect(200);
 

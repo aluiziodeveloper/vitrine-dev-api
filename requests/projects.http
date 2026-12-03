@@ -5,18 +5,32 @@
 @baseUrl = http://localhost:3000
 @draftId = b444b5fa-3370-4a0c-87e7-adef1ad71b27
 
+### Entra como dono (as rotas do dono pedem o token)
+# @name signIn
+POST {{baseUrl}}/auth/sign-in
+Content-Type: application/json
+
+{
+  "email": "dono@exemplo.com",
+  "password": "troque-esta-senha"
+}
+
 ### Lista todos os projetos
 GET {{baseUrl}}/projects
+Authorization: Bearer {{signIn.response.body.accessToken}}
 
 ### Lista só os publicados
 GET {{baseUrl}}/projects?published=true
+Authorization: Bearer {{signIn.response.body.accessToken}}
 
 ### Mostra um projeto pelo id
 GET {{baseUrl}}/projects/{{draftId}}
+Authorization: Bearer {{signIn.response.body.accessToken}}
 
 ### Cria um projeto
 # @name createProject
 POST {{baseUrl}}/projects
+Authorization: Bearer {{signIn.response.body.accessToken}}
 Content-Type: application/json
 
 {
@@ -26,9 +40,11 @@ Content-Type: application/json
 
 ### Mostra o projeto que acabou de ser criado
 GET {{baseUrl}}/projects/{{createProject.response.body.id}}
+Authorization: Bearer {{signIn.response.body.accessToken}}
 
 ### Altera o resumo do projeto criado
 PATCH {{baseUrl}}/projects/{{createProject.response.body.id}}
+Authorization: Bearer {{signIn.response.body.accessToken}}
 Content-Type: application/json
 
 {
@@ -38,6 +54,7 @@ Content-Type: application/json
 ### Cadastra uma tecnologia para o projeto criado
 # @name markdown
 POST {{baseUrl}}/technologies
+Authorization: Bearer {{signIn.response.body.accessToken}}
 Content-Type: application/json
 
 {
@@ -46,6 +63,7 @@ Content-Type: application/json
 
 ### Liga o projeto criado à tecnologia
 PUT {{baseUrl}}/projects/{{createProject.response.body.id}}/technologies
+Authorization: Bearer {{signIn.response.body.accessToken}}
 Content-Type: application/json
 
 {
@@ -54,24 +72,31 @@ Content-Type: application/json
 
 ### Publica o projeto criado
 POST {{baseUrl}}/projects/{{createProject.response.body.id}}/publish
+Authorization: Bearer {{signIn.response.body.accessToken}}
 
 ### Destaca o projeto criado
 POST {{baseUrl}}/projects/{{createProject.response.body.id}}/feature
+Authorization: Bearer {{signIn.response.body.accessToken}}
 
 ### Tira o destaque do projeto criado
 POST {{baseUrl}}/projects/{{createProject.response.body.id}}/unfeature
+Authorization: Bearer {{signIn.response.body.accessToken}}
 
 ### Despublica o projeto criado
 POST {{baseUrl}}/projects/{{createProject.response.body.id}}/unpublish
+Authorization: Bearer {{signIn.response.body.accessToken}}
 
 ### Remove o projeto criado
 DELETE {{baseUrl}}/projects/{{createProject.response.body.id}}
+Authorization: Bearer {{signIn.response.body.accessToken}}
 
 ### Remove a tecnologia cadastrada
 DELETE {{baseUrl}}/technologies/{{markdown.response.body.id}}
+Authorization: Bearer {{signIn.response.body.accessToken}}
 
 ### Tenta criar um projeto sem título (400)
 POST {{baseUrl}}/projects
+Authorization: Bearer {{signIn.response.body.accessToken}}
 Content-Type: application/json
 
 {
@@ -80,9 +105,11 @@ Content-Type: application/json
 
 ### Tenta filtrar com um valor que não é booleano (400)
 GET {{baseUrl}}/projects?published=sim
+Authorization: Bearer {{signIn.response.body.accessToken}}
 
 ### Tenta criar um projeto com um campo desconhecido (400)
 POST {{baseUrl}}/projects
+Authorization: Bearer {{signIn.response.body.accessToken}}
 Content-Type: application/json
 
 {
@@ -92,6 +119,7 @@ Content-Type: application/json
 
 ### Tenta mudar o id de um projeto (400)
 PATCH {{baseUrl}}/projects/{{draftId}}
+Authorization: Bearer {{signIn.response.body.accessToken}}
 Content-Type: application/json
 
 {
@@ -100,9 +128,11 @@ Content-Type: application/json
 
 ### Tenta buscar com um id que não é UUID (400)
 GET {{baseUrl}}/projects/nao-existe
+Authorization: Bearer {{signIn.response.body.accessToken}}
 
 ### Tenta ligar um projeto a uma tecnologia que não existe (400)
 PUT {{baseUrl}}/projects/{{draftId}}/technologies
+Authorization: Bearer {{signIn.response.body.accessToken}}
 Content-Type: application/json
 
 {
@@ -111,7 +141,9 @@ Content-Type: application/json
 
 ### Tenta publicar o rascunho, sem resumo e sem tecnologias (422)
 POST {{baseUrl}}/projects/{{draftId}}/publish
+Authorization: Bearer {{signIn.response.body.accessToken}}
 
 
 ### Tenta destacar o rascunho (422)
 POST {{baseUrl}}/projects/{{draftId}}/feature
+Authorization: Bearer {{signIn.response.body.accessToken}}

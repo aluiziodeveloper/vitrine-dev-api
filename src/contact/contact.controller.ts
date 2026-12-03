@@ -1,3 +1,4 @@
+import { Public } from '@nestjs/authentication';
 import {
   Body,
   Controller,
@@ -25,6 +26,7 @@ import { ContactService } from './contact.service.js';
 export class ContactController {
   constructor(private readonly contactService: ContactService) {}
 
+  @Public()
   @Post()
   async create(
     @Body({ schema: createContactMessageSchema })
