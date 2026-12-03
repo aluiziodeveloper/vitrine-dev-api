@@ -47,3 +47,12 @@ model ContactMessage {
 
   @@map("contact_messages")
 }
+
+model User {
+  id           String   @id @default(uuid(7)) @db.Uuid
+  email        String   @unique @db.Citext
+  passwordHash String
+  createdAt    DateTime @default(now())
+
+  @@map("users")
+}

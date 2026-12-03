@@ -3,6 +3,7 @@ import type {
   ContactMessage,
   Project,
   Technology,
+  User,
 } from '../generated/prisma/client.js';
 
 interface ProjectWhere {
@@ -265,6 +266,47 @@ export class FakePrismaService {
       }
       Object.assign(message, args.data);
       return message;
+    },
+  };
+
+  users: User[] = [];
+
+  private withoutHash(user: User | undefined, omit?: { passwordHash: true }) {
+    if (!user) {
+      return null;
+    }
+    if (!omit?.passwordHash) {
+      return user;
+    }
+    const { passwordHash: _, ...rest } = user;
+    return rest;
+  }
+
+  user = {
+    create: async (args: {
+      data: { email: string; passwordHash: string };
+      omit?: { passwordHash: true };
+    }) => {
+      const user: User = {
+        id: randomUUID(),
+        ...args.data,
+        createdAt: new Date(),
+      };
+      this.users.push(user);
+      return this.withoutHash(user, args.omit);
+    },
+
+    findUnique: async (args: {
+      where: { id: string } | { email: string };
+      omit?: { passwordHash: true };
+    }) => {
+      const where = args.where;
+      const user = this.users.find((item) =>
+        'id' in where
+          ? item.id === where.id
+          : item.email.toLowerCase() === where.email.toLowerCase(),
+      );
+      return this.withoutHash(user, args.omit);
     },
   };
 }
