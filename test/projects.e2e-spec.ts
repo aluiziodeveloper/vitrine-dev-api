@@ -100,7 +100,7 @@ describe('Projects (e2e)', () => {
         .send({ summary: 'Falta o título.' })
         .expect(400);
 
-      expect(response.body.message).toEqual([
+      expect(response.body.details).toEqual([
         'title: Invalid input: expected string, received undefined',
       ]);
     });
@@ -115,9 +115,16 @@ describe('Projects (e2e)', () => {
 
   describe('GET /projects/:id', () => {
     it('rejects an id that is not a UUID', async () => {
-      await request(app.getHttpServer())
+      const response = await request(app.getHttpServer())
         .get('/projects/nao-existe')
         .expect(400);
+
+      expect(response.body).toEqual({
+        statusCode: 400,
+        error: 'Bad Request',
+        message: 'Validation failed (uuid is expected)',
+        path: '/projects/nao-existe',
+      });
     });
 
     it('responds 404 for an unknown project', async () => {

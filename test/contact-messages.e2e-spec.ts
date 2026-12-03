@@ -47,7 +47,7 @@ describe('Contact messages (e2e)', () => {
       .send({ ...message, email: 'ana@', message: 'Oi!' })
       .expect(400);
 
-    expect(response.body.message).toEqual([
+    expect(response.body.details).toEqual([
       'email: Invalid email address',
       'message: Too small: expected string to have >=10 characters',
     ]);

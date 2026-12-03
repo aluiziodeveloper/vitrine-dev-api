@@ -7,7 +7,7 @@ import { validateEnv } from './config/env.js';
 import { ProjectsModule } from './projects/projects.module.js';
 import { TechnologiesModule } from './technologies/technologies.module.js';
 import { ContactModule } from './contact/contact.module.js';
-import { PrismaExceptionFilter } from './prisma/prisma-exception.filter.js';
+import { ErrorResponseFilter } from './common/error-response.filter.js';
 
 @Module({
   imports: [
@@ -20,7 +20,7 @@ import { PrismaExceptionFilter } from './prisma/prisma-exception.filter.js';
   providers: [
     AppService,
     { provide: APP_PIPE, useClass: StandardSchemaValidationPipe },
-    { provide: APP_FILTER, useClass: PrismaExceptionFilter },
+    { provide: APP_FILTER, useClass: ErrorResponseFilter },
   ],
 })
 export class AppModule {}
