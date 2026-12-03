@@ -22,7 +22,7 @@ export class ResponseTimeInterceptor implements NestInterceptor {
     response.once('finish', () => {
       const ms = Math.round(performance.now() - start);
       this.logger.log(
-        `${request.method} ${request.originalUrl} ${response.statusCode} ${ms}ms ${handler}`,
+        `${request.method} ${request.originalUrl} ${response.statusCode} ${ms}ms ${handler} id=${response.locals.requestId}`,
       );
     });
     return next.handle();

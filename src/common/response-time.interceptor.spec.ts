@@ -9,7 +9,10 @@ import { lastValueFrom, of, throwError } from 'rxjs';
 import { ResponseTimeInterceptor } from './response-time.interceptor.js';
 
 function fakeContext(url: string) {
-  const response = Object.assign(new EventEmitter(), { statusCode: 200 });
+  const response = Object.assign(new EventEmitter(), {
+    statusCode: 200,
+    locals: { requestId: 'pedido-123' },
+  });
   const context = {
     switchToHttp: () => ({
       getRequest: () => ({ method: 'GET', originalUrl: url }),
@@ -42,7 +45,7 @@ describe('ResponseTimeInterceptor', () => {
 
     expect(log).toHaveBeenCalledWith(
       expect.stringMatching(
-        /^GET \/projects\/abc 200 \d+ms ProjectsController\.findOne$/,
+        /^GET \/projects\/abc 200 \d+ms ProjectsController\.findOne id=pedido-123$/,
       ),
     );
   });
