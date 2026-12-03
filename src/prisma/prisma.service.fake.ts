@@ -1,5 +1,9 @@
 import { randomUUID } from 'node:crypto';
-import type { Project, Technology } from '../generated/prisma/client.js';
+import type {
+  ContactMessage,
+  Project,
+  Technology,
+} from '../generated/prisma/client.js';
 
 interface ProjectWhere {
   published?: boolean;
@@ -206,6 +210,61 @@ export class FakePrismaService {
         (link) => link.technologyId !== args.where.id,
       );
       return this.technologies.splice(index, 1)[0];
+    },
+  };
+
+  contactMessages: ContactMessage[] = [];
+
+  private filterMessages(where: { archivedAt: null | { not: null } }) {
+    return this.contactMessages.filter((message) =>
+      where.archivedAt === null
+        ? message.archivedAt === null
+        : message.archivedAt !== null,
+    );
+  }
+
+  contactMessage = {
+    create: async (args: {
+      data: { name: string; email: string; message: string };
+    }) => {
+      const message: ContactMessage = {
+        id: randomUUID(),
+        ...args.data,
+        archivedAt: null,
+        createdAt: new Date(),
+      };
+      this.contactMessages.push(message);
+      return message;
+    },
+
+    findMany: async (args: {
+      where: { archivedAt: null | { not: null } };
+      skip: number;
+      take: number;
+    }) =>
+      this.filterMessages(args.where).slice(args.skip, args.skip + args.take),
+
+    count: async (args: { where: { archivedAt: null | { not: null } } }) =>
+      this.filterMessages(args.where).length,
+
+    findUnique: async (args: { where: { id: string } }) =>
+      this.contactMessages.find((message) => message.id === args.where.id) ??
+      null,
+
+    update: async (args: {
+      where: { id: string };
+      data: { archivedAt: Date };
+    }) => {
+      const message = this.contactMessages.find(
+        (item) => item.id === args.where.id,
+      );
+      if (!message) {
+        throw new Error(
+          `FakePrismaService: no contact message ${args.where.id}`,
+        );
+      }
+      Object.assign(message, args.data);
+      return message;
     },
   };
 }
