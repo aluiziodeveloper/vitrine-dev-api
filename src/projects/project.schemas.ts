@@ -1,4 +1,5 @@
 import { z } from 'zod';
+import { paginationQuerySchema } from '../common/pagination.js';
 
 export const createProjectSchema = z.strictObject({
   title: z.string().trim().min(1).max(100),
@@ -26,3 +27,9 @@ export const setProjectTechnologiesSchema = z.strictObject({
 export type SetProjectTechnologiesDto = z.infer<
   typeof setProjectTechnologiesSchema
 >;
+
+export const portfolioQuerySchema = paginationQuerySchema.extend({
+  technology: z.string().trim().min(1).optional(),
+});
+
+export type PortfolioQuery = z.infer<typeof portfolioQuerySchema>;

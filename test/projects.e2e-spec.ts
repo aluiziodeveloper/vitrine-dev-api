@@ -43,6 +43,10 @@ describe('Projects (e2e)', () => {
         { id: DRAFT_ID, slug: 'vitrine-dev', title: 'Vitrine Dev' },
       ],
     });
+    await prisma.project.update({
+      where: { id: PUBLISHED_ID },
+      data: { technologies: { connect: { id: NESTJS_ID } } },
+    });
   });
 
   afterEach(async () => {
@@ -197,13 +201,31 @@ describe('Projects (e2e)', () => {
   });
 
   describe('GET /portfolio/projects', () => {
-    it('lists only the published projects', async () => {
+    it('lists only the published projects, in pages', async () => {
       const response = await request(app.getHttpServer())
         .get('/portfolio/projects')
         .expect(200);
 
-      expect(response.body).toHaveLength(1);
-      expect(response.body[0].id).toBe(PUBLISHED_ID);
+      expect(response.body).toMatchObject({ page: 1, pageSize: 10, total: 1 });
+      expect(response.body.items[0].id).toBe(PUBLISHED_ID);
+    });
+
+    it('filters by technology, ignoring case', async () => {
+      const nest = await request(app.getHttpServer())
+        .get('/portfolio/projects?technology=nestjs')
+        .expect(200);
+      const postgres = await request(app.getHttpServer())
+        .get('/portfolio/projects?technology=postgresql')
+        .expect(200);
+
+      expect(nest.body.total).toBe(1);
+      expect(postgres.body.total).toBe(0);
+    });
+
+    it('rejects more than 50 items per page', async () => {
+      await request(app.getHttpServer())
+        .get('/portfolio/projects?pageSize=51')
+        .expect(400);
     });
   });
 

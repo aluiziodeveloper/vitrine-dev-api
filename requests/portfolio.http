@@ -6,8 +6,17 @@
 ### Lista os projetos publicados
 GET {{baseUrl}}/portfolio/projects
 
+### Segunda página, com um projeto por página
+GET {{baseUrl}}/portfolio/projects?page=2&pageSize=1
+
+### Só os projetos com NestJS (sem diferenciar maiúsculas)
+GET {{baseUrl}}/portfolio/projects?technology=nestjs
+
 ### Mostra um projeto publicado pelo slug
 GET {{baseUrl}}/portfolio/projects/api-de-tarefas
 
 ### Tenta ver um rascunho pelo slug (404)
 GET {{baseUrl}}/portfolio/projects/vitrine-dev
+
+### Tenta pedir mais de 50 projetos por página (400)
+GET {{baseUrl}}/portfolio/projects?pageSize=51

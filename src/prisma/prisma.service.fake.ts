@@ -4,6 +4,7 @@ import type { Project, Technology } from '../generated/prisma/client.js';
 interface ProjectWhere {
   published?: boolean;
   slug?: { startsWith: string };
+  technologies?: { some: { name: string } };
 }
 
 interface ProjectData {
@@ -39,19 +40,43 @@ export class FakePrismaService {
     return { ...project, technologies };
   }
 
+  private filterProjects(where: ProjectWhere = {}) {
+    const { published, slug, technologies } = where;
+    return this.projects.filter(
+      (project) =>
+        (published === undefined || project.published === published) &&
+        (slug === undefined || project.slug.startsWith(slug.startsWith)) &&
+        (technologies === undefined ||
+          this.technologies.some(
+            (technology) =>
+              technology.name.toLowerCase() ===
+                technologies.some.name.toLowerCase() &&
+              this.links.some(
+                (link) =>
+                  link.projectId === project.id &&
+                  link.technologyId === technology.id,
+              ),
+          )),
+    );
+  }
+
   project = {
     findMany: async (
-      args: { where?: ProjectWhere; include?: Include } = {},
+      args: {
+        where?: ProjectWhere;
+        include?: Include;
+        skip?: number;
+        take?: number;
+      } = {},
     ) => {
-      const { published, slug } = args.where ?? {};
-      return this.projects
-        .filter(
-          (project) =>
-            (published === undefined || project.published === published) &&
-            (slug === undefined || project.slug.startsWith(slug.startsWith)),
-        )
+      const { skip = 0, take } = args;
+      return this.filterProjects(args.where)
+        .slice(skip, take === undefined ? undefined : skip + take)
         .map((project) => this.include(project, args.include));
     },
+
+    count: async (args: { where?: ProjectWhere } = {}) =>
+      this.filterProjects(args.where).length,
 
     findUnique: async (args: {
       where: { id?: string; slug?: string };

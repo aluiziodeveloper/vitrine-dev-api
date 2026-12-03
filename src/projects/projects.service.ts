@@ -4,9 +4,14 @@ import {
   NotFoundException,
   UnprocessableEntityException,
 } from '@nestjs/common';
+import type { Page } from '../common/pagination.js';
 import type { Prisma } from '../generated/prisma/client.js';
 import { PrismaService } from '../prisma/prisma.service.js';
-import type { CreateProjectDto, UpdateProjectDto } from './project.schemas.js';
+import type {
+  CreateProjectDto,
+  PortfolioQuery,
+  UpdateProjectDto,
+} from './project.schemas.js';
 import { slugify, uniqueSlug } from './slug.js';
 
 const withTechnologies = {
@@ -40,12 +45,25 @@ export class ProjectsService {
     return project;
   }
 
-  findPublished(): Promise<ProjectWithTechnologies[]> {
-    return this.prisma.project.findMany({
-      where: { published: true },
-      orderBy: { createdAt: 'desc' },
-      include: withTechnologies,
-    });
+  async findPublished(
+    query: PortfolioQuery,
+  ): Promise<Page<ProjectWithTechnologies>> {
+    const { page, pageSize, technology } = query;
+    const where: Prisma.ProjectWhereInput = {
+      published: true,
+      technologies: technology ? { some: { name: technology } } : undefined,
+    };
+    const [items, total] = await Promise.all([
+      this.prisma.project.findMany({
+        where,
+        orderBy: [{ createdAt: 'desc' }, { id: 'asc' }],
+        skip: (page - 1) * pageSize,
+        take: pageSize,
+        include: withTechnologies,
+      }),
+      this.prisma.project.count({ where }),
+    ]);
+    return { items, page, pageSize, total };
   }
 
   async findPublishedBySlug(slug: string): Promise<ProjectWithTechnologies> {
