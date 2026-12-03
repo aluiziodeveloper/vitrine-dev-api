@@ -57,6 +57,30 @@ describe('Auth (e2e)', () => {
     expect(response.body.message).toBe('Invalid email or password');
   });
 
+  describe('GET /auth/me', () => {
+    it('returns the signed-in owner, without the hash', async () => {
+      const signedIn = await request(app.getHttpServer())
+        .post('/auth/sign-in')
+        .send(owner)
+        .expect(200);
+
+      const response = await request(app.getHttpServer())
+        .get('/auth/me')
+        .auth(signedIn.body.accessToken, { type: 'bearer' })
+        .expect(200);
+
+      expect(response.body).toEqual({
+        id: expect.any(String),
+        email: owner.email,
+        createdAt: expect.any(String),
+      });
+    });
+
+    it('refuses a request without a token', async () => {
+      await request(app.getHttpServer()).get('/auth/me').expect(401);
+    });
+  });
+
   describe('the owner routes (rn06)', () => {
     async function signIn() {
       const response = await request(app.getHttpServer())
