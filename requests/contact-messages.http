@@ -1,0 +1,37 @@
+# Coleção das mensagens de contato.
+# Rode a API antes: npm run start:dev
+
+@baseUrl = http://localhost:3000
+
+### Envia uma mensagem, como o visitante do portfólio
+# @name sendMessage
+POST {{baseUrl}}/contact-messages
+Content-Type: application/json
+
+{
+  "name": "Ana Souza",
+  "email": "ana@exemplo.com",
+  "message": "Vi o seu portfólio e quero conversar sobre uma vaga."
+}
+
+### Lista a caixa de entrada, as mais novas primeiro
+GET {{baseUrl}}/contact-messages
+
+### Mostra a mensagem enviada
+GET {{baseUrl}}/contact-messages/{{sendMessage.response.body.id}}
+
+### Arquiva a mensagem enviada
+POST {{baseUrl}}/contact-messages/{{sendMessage.response.body.id}}/archive
+
+### Lista as arquivadas
+GET {{baseUrl}}/contact-messages?archived=true
+
+### Tenta enviar com e-mail inválido e texto curto (400)
+POST {{baseUrl}}/contact-messages
+Content-Type: application/json
+
+{
+  "name": "Ana Souza",
+  "email": "ana@",
+  "message": "Oi!"
+}

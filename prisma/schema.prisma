@@ -36,3 +36,14 @@ model Technology {
 
   @@map("technologies")
 }
+
+model ContactMessage {
+  id         String    @id @default(uuid(7)) @db.Uuid
+  name       String
+  email      String
+  message    String
+  archivedAt DateTime?
+  createdAt  DateTime  @default(now())
+
+  @@map("contact_messages")
+}

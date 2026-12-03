@@ -1,0 +1,76 @@
+import { Test, TestingModule } from '@nestjs/testing';
+import { INestApplication } from '@nestjs/common';
+import request from 'supertest';
+import { App } from 'supertest/types.js';
+import { AppModule } from './../src/app.module.js';
+import { PrismaService } from './../src/prisma/prisma.service.js';
+
+const message = {
+  name: 'Ana Souza',
+  email: 'ana@exemplo.com',
+  message: 'Vi o seu portfólio e quero conversar sobre uma vaga.',
+};
+
+describe('Contact messages (e2e)', () => {
+  let app: INestApplication<App>;
+
+  beforeEach(async () => {
+    const moduleFixture: TestingModule = await Test.createTestingModule({
+      imports: [AppModule],
+    }).compile();
+
+    app = moduleFixture.createNestApplication();
+    await app.init();
+
+    await app.get(PrismaService).contactMessage.deleteMany();
+  });
+
+  afterEach(async () => {
+    await app.close();
+  });
+
+  it('receives a message', async () => {
+    const response = await request(app.getHttpServer())
+      .post('/contact-messages')
+      .send(message)
+      .expect(201);
+
+    expect(response.body).toMatchObject({ ...message, archivedAt: null });
+    expect(response.headers.location).toBe(
+      `/contact-messages/${response.body.id}`,
+    );
+  });
+
+  it('rejects an invalid e-mail and a short text', async () => {
+    const response = await request(app.getHttpServer())
+      .post('/contact-messages')
+      .send({ ...message, email: 'ana@', message: 'Oi!' })
+      .expect(400);
+
+    expect(response.body.message).toEqual([
+      'email: Invalid email address',
+      'message: Too small: expected string to have >=10 characters',
+    ]);
+  });
+
+  it('moves an archived message out of the inbox', async () => {
+    const created = await request(app.getHttpServer())
+      .post('/contact-messages')
+      .send(message)
+      .expect(201);
+
+    await request(app.getHttpServer())
+      .post(`/contact-messages/${created.body.id}/archive`)
+      .expect(200);
+
+    const inbox = await request(app.getHttpServer())
+      .get('/contact-messages')
+      .expect(200);
+    const archived = await request(app.getHttpServer())
+      .get('/contact-messages?archived=true')
+      .expect(200);
+
+    expect(inbox.body.total).toBe(0);
+    expect(archived.body.items[0].id).toBe(created.body.id);
+  });
+});
