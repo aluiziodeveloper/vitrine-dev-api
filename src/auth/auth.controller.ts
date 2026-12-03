@@ -13,6 +13,7 @@ import {
   Post,
   UnauthorizedException,
 } from '@nestjs/common';
+import { Throttle } from '@nestjs/throttler';
 import { type PublicUser, UsersService } from '../users/users.service.js';
 import { type SignInDto, signInSchema } from './auth.schemas.js';
 
@@ -24,6 +25,7 @@ export class AuthController {
   ) {}
 
   @Public()
+  @Throttle({ default: { limit: 5, ttl: 60_000 } })
   @Post('sign-in')
   @HttpCode(HttpStatus.OK)
   async signIn(

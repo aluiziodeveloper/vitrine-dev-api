@@ -57,6 +57,24 @@ describe('Auth (e2e)', () => {
     expect(response.body.message).toBe('Invalid email or password');
   });
 
+  it('blocks the sixth try within a minute (rnf03)', async () => {
+    const wrong = { ...owner, password: 'outra senha qualquer' };
+    for (let attempt = 1; attempt <= 5; attempt++) {
+      await request(app.getHttpServer())
+        .post('/auth/sign-in')
+        .send(wrong)
+        .expect(401);
+    }
+
+    const response = await request(app.getHttpServer())
+      .post('/auth/sign-in')
+      .send(owner)
+      .expect(429);
+
+    expect(response.headers['retry-after']).toMatch(/^\d+$/);
+    expect(response.body.message).toBe('Too many requests, try again later');
+  });
+
   describe('GET /auth/me', () => {
     it('returns the signed-in owner, without the hash', async () => {
       const signedIn = await request(app.getHttpServer())
