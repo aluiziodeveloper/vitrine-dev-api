@@ -1,0 +1,34 @@
+import { type AccessTokenResult, TokenService } from '@nestjs/authentication';
+import {
+  Body,
+  Controller,
+  HttpCode,
+  HttpStatus,
+  Post,
+  UnauthorizedException,
+} from '@nestjs/common';
+import { UsersService } from '../users/users.service.js';
+import { type SignInDto, signInSchema } from './auth.schemas.js';
+
+@Controller('auth')
+export class AuthController {
+  constructor(
+    private readonly usersService: UsersService,
+    private readonly tokenService: TokenService,
+  ) {}
+
+  @Post('sign-in')
+  @HttpCode(HttpStatus.OK)
+  async signIn(
+    @Body({ schema: signInSchema }) input: SignInDto,
+  ): Promise<AccessTokenResult> {
+    const user = await this.usersService.verifyPassword(
+      input.email,
+      input.password,
+    );
+    if (!user) {
+      throw new UnauthorizedException('Invalid email or password');
+    }
+    return this.tokenService.issue(user.id);
+  }
+}
