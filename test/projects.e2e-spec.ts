@@ -117,6 +117,7 @@ describe('Projects (e2e)', () => {
     it('rejects an id that is not a UUID', async () => {
       const response = await request(app.getHttpServer())
         .get('/projects/nao-existe')
+        .set('X-Request-Id', 'pedido-123')
         .expect(400);
 
       expect(response.body).toEqual({
@@ -124,6 +125,7 @@ describe('Projects (e2e)', () => {
         error: 'Bad Request',
         message: 'Validation failed (uuid is expected)',
         path: '/projects/nao-existe',
+        requestId: 'pedido-123',
       });
     });
 

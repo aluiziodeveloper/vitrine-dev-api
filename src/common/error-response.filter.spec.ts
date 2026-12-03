@@ -8,7 +8,11 @@ import { Prisma } from '../generated/prisma/client.js';
 import { ErrorResponseFilter } from './error-response.filter.js';
 
 function fakeHost(url: string) {
-  const response = { status: vi.fn().mockReturnThis(), json: vi.fn() };
+  const response = {
+    status: vi.fn().mockReturnThis(),
+    json: vi.fn(),
+    locals: { requestId: 'pedido-123' },
+  };
   const host = {
     switchToHttp: () => ({
       getResponse: () => response,
@@ -32,6 +36,7 @@ describe('ErrorResponseFilter', () => {
       error: 'Not Found',
       message: 'Project abc not found',
       path: '/projects/abc',
+      requestId: 'pedido-123',
     });
   });
 
@@ -49,6 +54,7 @@ describe('ErrorResponseFilter', () => {
       message: 'Validation failed',
       details: ['title: Too small', 'summary: Too big'],
       path: '/projects',
+      requestId: 'pedido-123',
     });
   });
 
@@ -77,7 +83,12 @@ describe('ErrorResponseFilter', () => {
       error: 'Internal Server Error',
       message: 'Internal server error',
       path: '/projects',
+      requestId: 'pedido-123',
     });
-    expect(log).toHaveBeenCalled();
+    expect(log).toHaveBeenCalledWith(
+      expect.stringContaining(
+        'id=pedido-123 Error: database password is wrong',
+      ),
+    );
   });
 });

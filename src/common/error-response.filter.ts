@@ -17,6 +17,7 @@ export interface ErrorResponse {
   message: string;
   details?: string[];
   path: string;
+  requestId?: string;
 }
 
 @Catch()
@@ -24,22 +25,27 @@ export class ErrorResponseFilter implements ExceptionFilter {
   private readonly logger = new Logger(ErrorResponseFilter.name);
 
   catch(exception: unknown, host: ArgumentsHost) {
-    const http = this.toHttpException(exception);
-    const status = http.getStatus();
     const context = host.switchToHttp();
     const request = context.getRequest<Request>();
     const response = context.getResponse<Response>();
+    const requestId = response.locals.requestId as string | undefined;
+    const http = this.toHttpException(exception, requestId);
+    const status = http.getStatus();
 
     const body: ErrorResponse = {
       statusCode: status,
       error: STATUS_CODES[status] ?? 'Error',
       ...this.messageOf(http),
       path: request.url,
+      requestId,
     };
     response.status(status).json(body);
   }
 
-  private toHttpException(exception: unknown): HttpException {
+  private toHttpException(
+    exception: unknown,
+    requestId: string | undefined,
+  ): HttpException {
     if (exception instanceof HttpException) {
       return exception;
     }
@@ -49,9 +55,9 @@ export class ErrorResponseFilter implements ExceptionFilter {
         return translated;
       }
     }
-    this.logger.error(
-      exception instanceof Error ? exception.stack : String(exception),
-    );
+    const detail =
+      exception instanceof Error ? exception.stack : String(exception);
+    this.logger.error(`id=${requestId} ${detail}`);
     return new InternalServerErrorException('Internal server error');
   }
 
