@@ -55,6 +55,9 @@ Content-Type: application/json
 ### Publica o projeto criado
 POST {{baseUrl}}/projects/{{createProject.response.body.id}}/publish
 
+### Despublica o projeto criado
+POST {{baseUrl}}/projects/{{createProject.response.body.id}}/unpublish
+
 ### Remove o projeto criado
 DELETE {{baseUrl}}/projects/{{createProject.response.body.id}}
 
@@ -99,3 +102,6 @@ Content-Type: application/json
 {
   "technologyIds": ["00000000-0000-4000-8000-000000000000"]
 }
+
+### Tenta publicar o rascunho, sem resumo e sem tecnologias (422)
+POST {{baseUrl}}/projects/{{draftId}}/publish
