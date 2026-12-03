@@ -5,9 +5,11 @@ Os termos do projeto em português, como aparecem nas conversas e na documentaç
 | Termo               | No código         | O que é                                                                                                                                              |
 | ------------------- | ----------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------- |
 | Vitrine             | `vitrine-dev-api` | A API do portfólio: guarda os projetos, as tecnologias e as mensagens de contato                                                                     |
-| Dono                | `Owner`           | A pessoa dona do portfólio; a única que cria, altera e publica                                                                                       |
+| Dono                | `User`            | A pessoa dona do portfólio; a única que cria, altera e publica. Entra com e-mail e senha, criados pelo seed                                          |
 | Visitante           | —                 | Quem acessa o portfólio sem login; só lê o que está publicado e envia mensagens                                                                      |
 | Portfólio           | `portfolio`       | A parte pública da Vitrine: os projetos publicados, como o visitante os vê                                                                           |
+| Rota pública        | `@Public()`       | Rota que o visitante usa sem login: o portfólio, o envio de mensagem de contato e o próprio login                                                    |
+| Token de acesso     | `accessToken`     | O que o login devolve ao dono: um JWT que vale 15 minutos e vai no cabeçalho `Authorization: Bearer`                                                 |
 | Projeto             | `Project`         | Um trabalho do dono, com título, resumo, descrição e tecnologias                                                                                     |
 | Título              | `title`           | O nome do projeto, como aparece no portfólio; de 1 a 100 caracteres                                                                                  |
 | Resumo              | `summary`         | Uma frase sobre o projeto, de até 280 caracteres; pode faltar enquanto ele é rascunho                                                                |
