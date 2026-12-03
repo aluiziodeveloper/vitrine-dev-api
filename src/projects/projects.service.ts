@@ -40,6 +40,25 @@ export class ProjectsService {
     return project;
   }
 
+  findPublished(): Promise<ProjectWithTechnologies[]> {
+    return this.prisma.project.findMany({
+      where: { published: true },
+      orderBy: { createdAt: 'desc' },
+      include: withTechnologies,
+    });
+  }
+
+  async findPublishedBySlug(slug: string): Promise<ProjectWithTechnologies> {
+    const project = await this.prisma.project.findUnique({
+      where: { slug },
+      include: withTechnologies,
+    });
+    if (!project?.published) {
+      throw new NotFoundException(`Project ${slug} not found`);
+    }
+    return project;
+  }
+
   async create(input: CreateProjectDto): Promise<ProjectWithTechnologies> {
     const slug = slugify(input.title);
     const taken = await this.prisma.project.findMany({

@@ -84,6 +84,30 @@ describe('ProjectsService', () => {
     });
   });
 
+  describe('findPublished', () => {
+    it('returns only the published projects', async () => {
+      const projects = await service.findPublished();
+
+      expect(projects.map((project) => project.slug)).toEqual([
+        'api-de-tarefas',
+      ]);
+    });
+  });
+
+  describe('findPublishedBySlug', () => {
+    it('returns a published project', async () => {
+      const project = await service.findPublishedBySlug('api-de-tarefas');
+
+      expect(project.id).toBe(PUBLISHED_ID);
+    });
+
+    it('throws NotFoundException for a draft', async () => {
+      await expect(service.findPublishedBySlug('vitrine-dev')).rejects.toThrow(
+        NotFoundException,
+      );
+    });
+  });
+
   describe('create', () => {
     it('creates an unpublished project with a new id', async () => {
       const project = await service.create({ title: 'Blog Pessoal' });

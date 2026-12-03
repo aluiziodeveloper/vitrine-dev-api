@@ -1,0 +1,13 @@
+# Coleção das rotas públicas: o que o visitante do portfólio vê.
+# Rode a API antes: npm run start:dev
+
+@baseUrl = http://localhost:3000
+
+### Lista os projetos publicados
+GET {{baseUrl}}/portfolio/projects
+
+### Mostra um projeto publicado pelo slug
+GET {{baseUrl}}/portfolio/projects/api-de-tarefas
+
+### Tenta ver um rascunho pelo slug (404)
+GET {{baseUrl}}/portfolio/projects/vitrine-dev

@@ -53,8 +53,16 @@ export class FakePrismaService {
         .map((project) => this.include(project, args.include));
     },
 
-    findUnique: async (args: { where: { id: string }; include?: Include }) => {
-      const project = this.projects.find((item) => item.id === args.where.id);
+    findUnique: async (args: {
+      where: { id?: string; slug?: string };
+      include?: Include;
+    }) => {
+      const { id, slug } = args.where;
+      const project = this.projects.find(
+        (item) =>
+          (id === undefined || item.id === id) &&
+          (slug === undefined || item.slug === slug),
+      );
       return project ? this.include(project, args.include) : null;
     },
 

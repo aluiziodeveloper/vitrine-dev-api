@@ -195,4 +195,31 @@ describe('Projects (e2e)', () => {
       expect(response.body.published).toBe(true);
     });
   });
+
+  describe('GET /portfolio/projects', () => {
+    it('lists only the published projects', async () => {
+      const response = await request(app.getHttpServer())
+        .get('/portfolio/projects')
+        .expect(200);
+
+      expect(response.body).toHaveLength(1);
+      expect(response.body[0].id).toBe(PUBLISHED_ID);
+    });
+  });
+
+  describe('GET /portfolio/projects/:slug', () => {
+    it('shows a published project', async () => {
+      const response = await request(app.getHttpServer())
+        .get('/portfolio/projects/api-de-tarefas')
+        .expect(200);
+
+      expect(response.body.id).toBe(PUBLISHED_ID);
+    });
+
+    it('responds 404 for a draft', async () => {
+      await request(app.getHttpServer())
+        .get('/portfolio/projects/vitrine-dev')
+        .expect(404);
+    });
+  });
 });
