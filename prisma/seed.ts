@@ -6,6 +6,8 @@ const prisma = new PrismaClient({
   adapter: new PrismaPg({ connectionString: process.env.DATABASE_URL }),
 });
 
+const technologies = ['NestJS', 'PostgreSQL'];
+
 const projects = [
   {
     id: 'dafc2486-6bc4-4734-aa49-c300dc4c38de',
@@ -13,21 +15,34 @@ const projects = [
     title: 'API de Tarefas',
     summary: 'Uma API REST de lista de tarefas, com testes.',
     published: true,
+    technologies: ['NestJS', 'PostgreSQL'],
   },
   {
     id: 'b444b5fa-3370-4a0c-87e7-adef1ad71b27',
     slug: 'vitrine-dev',
     title: 'Vitrine Dev',
+    technologies: [],
   },
 ];
 
-for (const project of projects) {
-  await prisma.project.upsert({
-    where: { id: project.id },
+for (const name of technologies) {
+  await prisma.technology.upsert({
+    where: { name },
     update: {},
-    create: project,
+    create: { name },
   });
 }
 
-console.log(`Seed: ${projects.length} projects.`);
+for (const { technologies, ...project } of projects) {
+  const connect = technologies.map((name) => ({ name }));
+  await prisma.project.upsert({
+    where: { id: project.id },
+    update: { technologies: { connect } },
+    create: { ...project, technologies: { connect } },
+  });
+}
+
+console.log(
+  `Seed: ${technologies.length} technologies, ${projects.length} projects.`,
+);
 await prisma.$disconnect();

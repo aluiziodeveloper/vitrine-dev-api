@@ -9,20 +9,25 @@ import {
   ParseUUIDPipe,
   Patch,
   Post,
+  Put,
   Query,
   Res,
 } from '@nestjs/common';
 import type { Response } from 'express';
-import type { Project } from '../generated/prisma/client.js';
 import {
   type CreateProjectDto,
   createProjectSchema,
   type ListProjectsQuery,
   listProjectsQuerySchema,
+  type SetProjectTechnologiesDto,
+  setProjectTechnologiesSchema,
   type UpdateProjectDto,
   updateProjectSchema,
 } from './project.schemas.js';
-import { ProjectsService } from './projects.service.js';
+import {
+  type ProjectWithTechnologies,
+  ProjectsService,
+} from './projects.service.js';
 
 @Controller('projects')
 export class ProjectsController {
@@ -31,12 +36,14 @@ export class ProjectsController {
   @Get()
   findAll(
     @Query({ schema: listProjectsQuerySchema }) query: ListProjectsQuery,
-  ): Promise<Project[]> {
+  ): Promise<ProjectWithTechnologies[]> {
     return this.projectsService.findAll(query.published);
   }
 
   @Get(':id')
-  findOne(@Param('id', ParseUUIDPipe) id: string): Promise<Project> {
+  findOne(
+    @Param('id', ParseUUIDPipe) id: string,
+  ): Promise<ProjectWithTechnologies> {
     return this.projectsService.findOne(id);
   }
 
@@ -44,7 +51,7 @@ export class ProjectsController {
   async create(
     @Body({ schema: createProjectSchema }) input: CreateProjectDto,
     @Res({ passthrough: true }) response: Response,
-  ): Promise<Project> {
+  ): Promise<ProjectWithTechnologies> {
     const project = await this.projectsService.create(input);
     response.location(`/projects/${project.id}`);
     return project;
@@ -52,7 +59,9 @@ export class ProjectsController {
 
   @Post(':id/publish')
   @HttpCode(HttpStatus.OK)
-  publish(@Param('id', ParseUUIDPipe) id: string): Promise<Project> {
+  publish(
+    @Param('id', ParseUUIDPipe) id: string,
+  ): Promise<ProjectWithTechnologies> {
     return this.projectsService.publish(id);
   }
 
@@ -60,8 +69,17 @@ export class ProjectsController {
   update(
     @Param('id', ParseUUIDPipe) id: string,
     @Body({ schema: updateProjectSchema }) input: UpdateProjectDto,
-  ): Promise<Project> {
+  ): Promise<ProjectWithTechnologies> {
     return this.projectsService.update(id, input);
+  }
+
+  @Put(':id/technologies')
+  setTechnologies(
+    @Param('id', ParseUUIDPipe) id: string,
+    @Body({ schema: setProjectTechnologiesSchema })
+    input: SetProjectTechnologiesDto,
+  ): Promise<ProjectWithTechnologies> {
+    return this.projectsService.setTechnologies(id, input.technologyIds);
   }
 
   @Delete(':id')

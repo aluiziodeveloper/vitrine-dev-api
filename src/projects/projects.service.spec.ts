@@ -1,4 +1,4 @@
-import { NotFoundException } from '@nestjs/common';
+import { BadRequestException, NotFoundException } from '@nestjs/common';
 import { Test, TestingModule } from '@nestjs/testing';
 import { PrismaService } from '../prisma/prisma.service.js';
 import { FakePrismaService } from '../prisma/prisma.service.fake.js';
@@ -7,6 +7,8 @@ import { ProjectsService } from './projects.service.js';
 const PUBLISHED_ID = 'dafc2486-6bc4-4734-aa49-c300dc4c38de';
 const DRAFT_ID = 'b444b5fa-3370-4a0c-87e7-adef1ad71b27';
 const UNKNOWN_ID = '00000000-0000-4000-8000-000000000000';
+const NESTJS_ID = '01a23963-0851-7165-94c0-51bd8c34d106';
+const POSTGRES_ID = '01a23963-0863-737d-84d7-52434de4d601';
 
 describe('ProjectsService', () => {
   let service: ProjectsService;
@@ -33,6 +35,10 @@ describe('ProjectsService', () => {
         createdAt,
         updatedAt: createdAt,
       },
+    ];
+    prisma.technologies = [
+      { id: NESTJS_ID, name: 'NestJS', createdAt },
+      { id: POSTGRES_ID, name: 'PostgreSQL', createdAt },
     ];
 
     const module: TestingModule = await Test.createTestingModule({
@@ -124,6 +130,21 @@ describe('ProjectsService', () => {
       await expect(service.update(UNKNOWN_ID, { title: 'X' })).rejects.toThrow(
         NotFoundException,
       );
+    });
+  });
+
+  describe('setTechnologies', () => {
+    it('replaces the technologies of the project', async () => {
+      await service.setTechnologies(DRAFT_ID, [NESTJS_ID, POSTGRES_ID]);
+      const project = await service.setTechnologies(DRAFT_ID, [POSTGRES_ID]);
+
+      expect(project.technologies.map((t) => t.name)).toEqual(['PostgreSQL']);
+    });
+
+    it('throws BadRequestException for an unknown technology', async () => {
+      await expect(
+        service.setTechnologies(DRAFT_ID, [NESTJS_ID, UNKNOWN_ID]),
+      ).rejects.toThrow(BadRequestException);
     });
   });
 

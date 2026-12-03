@@ -1,29 +1,45 @@
-import { Injectable, NotFoundException } from '@nestjs/common';
-import type { Project } from '../generated/prisma/client.js';
+import {
+  BadRequestException,
+  Injectable,
+  NotFoundException,
+} from '@nestjs/common';
+import type { Prisma } from '../generated/prisma/client.js';
 import { PrismaService } from '../prisma/prisma.service.js';
 import type { CreateProjectDto, UpdateProjectDto } from './project.schemas.js';
 import { slugify, uniqueSlug } from './slug.js';
+
+const withTechnologies = {
+  technologies: { orderBy: { name: 'asc' } },
+} satisfies Prisma.ProjectInclude;
+
+export type ProjectWithTechnologies = Prisma.ProjectGetPayload<{
+  include: typeof withTechnologies;
+}>;
 
 @Injectable()
 export class ProjectsService {
   constructor(private readonly prisma: PrismaService) {}
 
-  findAll(published?: boolean): Promise<Project[]> {
+  findAll(published?: boolean): Promise<ProjectWithTechnologies[]> {
     return this.prisma.project.findMany({
       where: { published },
       orderBy: { createdAt: 'asc' },
+      include: withTechnologies,
     });
   }
 
-  async findOne(id: string): Promise<Project> {
-    const project = await this.prisma.project.findUnique({ where: { id } });
+  async findOne(id: string): Promise<ProjectWithTechnologies> {
+    const project = await this.prisma.project.findUnique({
+      where: { id },
+      include: withTechnologies,
+    });
     if (!project) {
       throw new NotFoundException(`Project ${id} not found`);
     }
     return project;
   }
 
-  async create(input: CreateProjectDto): Promise<Project> {
+  async create(input: CreateProjectDto): Promise<ProjectWithTechnologies> {
     const slug = slugify(input.title);
     const taken = await this.prisma.project.findMany({
       where: { slug: { startsWith: slug } },
@@ -38,20 +54,57 @@ export class ProjectsService {
         title: input.title,
         summary: input.summary,
       },
+      include: withTechnologies,
     });
   }
 
-  async publish(id: string): Promise<Project> {
+  async publish(id: string): Promise<ProjectWithTechnologies> {
     await this.findOne(id);
     return this.prisma.project.update({
       where: { id },
       data: { published: true },
+      include: withTechnologies,
     });
   }
 
-  async update(id: string, input: UpdateProjectDto): Promise<Project> {
+  async update(
+    id: string,
+    input: UpdateProjectDto,
+  ): Promise<ProjectWithTechnologies> {
     await this.findOne(id);
-    return this.prisma.project.update({ where: { id }, data: input });
+    return this.prisma.project.update({
+      where: { id },
+      data: input,
+      include: withTechnologies,
+    });
+  }
+
+  async setTechnologies(
+    id: string,
+    technologyIds: string[],
+  ): Promise<ProjectWithTechnologies> {
+    await this.findOne(id);
+    const found = await this.prisma.technology.findMany({
+      where: { id: { in: technologyIds } },
+    });
+    const unknown = technologyIds.filter(
+      (technologyId) =>
+        !found.some((technology) => technology.id === technologyId),
+    );
+    if (unknown.length > 0) {
+      throw new BadRequestException(
+        `Unknown technologies: ${unknown.join(', ')}`,
+      );
+    }
+    return this.prisma.project.update({
+      where: { id },
+      data: {
+        technologies: {
+          set: technologyIds.map((technologyId) => ({ id: technologyId })),
+        },
+      },
+      include: withTechnologies,
+    });
   }
 
   async remove(id: string): Promise<void> {

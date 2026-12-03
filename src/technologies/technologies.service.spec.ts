@@ -4,7 +4,7 @@ import { PrismaService } from '../prisma/prisma.service.js';
 import { FakePrismaService } from '../prisma/prisma.service.fake.js';
 import { TechnologiesService } from './technologies.service.js';
 
-const NESTJS_ID = '019ae1f0-0000-7000-8000-000000000001';
+const NESTJS_ID = '01a23963-0851-7165-94c0-51bd8c34d106';
 const UNKNOWN_ID = '00000000-0000-4000-8000-000000000000';
 
 describe('TechnologiesService', () => {

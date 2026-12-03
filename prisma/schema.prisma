@@ -21,6 +21,8 @@ model Project {
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
 
+  technologies Technology[]
+
   @@map("projects")
 }
 
@@ -28,6 +30,8 @@ model Technology {
   id        String   @id @default(uuid(7)) @db.Uuid
   name      String   @unique @db.Citext
   createdAt DateTime @default(now())
+
+  projects Project[]
 
   @@map("technologies")
 }

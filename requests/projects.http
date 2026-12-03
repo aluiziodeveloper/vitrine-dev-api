@@ -35,11 +35,31 @@ Content-Type: application/json
   "summary": "Um blog estático com Markdown e busca."
 }
 
+### Cadastra uma tecnologia para o projeto criado
+# @name markdown
+POST {{baseUrl}}/technologies
+Content-Type: application/json
+
+{
+  "name": "Markdown"
+}
+
+### Liga o projeto criado à tecnologia
+PUT {{baseUrl}}/projects/{{createProject.response.body.id}}/technologies
+Content-Type: application/json
+
+{
+  "technologyIds": ["{{markdown.response.body.id}}"]
+}
+
 ### Publica o projeto criado
 POST {{baseUrl}}/projects/{{createProject.response.body.id}}/publish
 
 ### Remove o projeto criado
 DELETE {{baseUrl}}/projects/{{createProject.response.body.id}}
+
+### Remove a tecnologia cadastrada
+DELETE {{baseUrl}}/technologies/{{markdown.response.body.id}}
 
 ### Tenta criar um projeto sem título (400)
 POST {{baseUrl}}/projects
@@ -71,3 +91,11 @@ Content-Type: application/json
 
 ### Tenta buscar com um id que não é UUID (400)
 GET {{baseUrl}}/projects/nao-existe
+
+### Tenta ligar um projeto a uma tecnologia que não existe (400)
+PUT {{baseUrl}}/projects/{{draftId}}/technologies
+Content-Type: application/json
+
+{
+  "technologyIds": ["00000000-0000-4000-8000-000000000000"]
+}
