@@ -1,4 +1,8 @@
-import { BadRequestException, NotFoundException } from '@nestjs/common';
+import {
+  BadRequestException,
+  NotFoundException,
+  UnprocessableEntityException,
+} from '@nestjs/common';
 import { Test, TestingModule } from '@nestjs/testing';
 import { PrismaService } from '../prisma/prisma.service.js';
 import { FakePrismaService } from '../prisma/prisma.service.fake.js';
@@ -105,16 +109,43 @@ describe('ProjectsService', () => {
   });
 
   describe('publish', () => {
-    it('marks the project as published', async () => {
+    it('publishes a project with a summary and a technology', async () => {
+      await service.update(DRAFT_ID, { summary: 'A API do meu portfólio.' });
+      await service.setTechnologies(DRAFT_ID, [NESTJS_ID]);
+
       await service.publish(DRAFT_ID);
 
       expect((await service.findOne(DRAFT_ID)).published).toBe(true);
+    });
+
+    it('refuses a project without a summary', async () => {
+      await service.setTechnologies(DRAFT_ID, [NESTJS_ID]);
+
+      await expect(service.publish(DRAFT_ID)).rejects.toThrow(
+        'Project cannot be published without: summary',
+      );
+    });
+
+    it('refuses a project without technologies', async () => {
+      await service.update(DRAFT_ID, { summary: 'A API do meu portfólio.' });
+
+      await expect(service.publish(DRAFT_ID)).rejects.toThrow(
+        UnprocessableEntityException,
+      );
     });
 
     it('throws NotFoundException for an unknown id', async () => {
       await expect(service.publish(UNKNOWN_ID)).rejects.toThrow(
         NotFoundException,
       );
+    });
+  });
+
+  describe('unpublish', () => {
+    it('turns the project back into a draft', async () => {
+      await service.unpublish(PUBLISHED_ID);
+
+      expect((await service.findOne(PUBLISHED_ID)).published).toBe(false);
     });
   });
 

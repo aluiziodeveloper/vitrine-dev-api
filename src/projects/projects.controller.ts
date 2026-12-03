@@ -65,6 +65,14 @@ export class ProjectsController {
     return this.projectsService.publish(id);
   }
 
+  @Post(':id/unpublish')
+  @HttpCode(HttpStatus.OK)
+  unpublish(
+    @Param('id', ParseUUIDPipe) id: string,
+  ): Promise<ProjectWithTechnologies> {
+    return this.projectsService.unpublish(id);
+  }
+
   @Patch(':id')
   update(
     @Param('id', ParseUUIDPipe) id: string,

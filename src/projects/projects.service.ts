@@ -2,6 +2,7 @@ import {
   BadRequestException,
   Injectable,
   NotFoundException,
+  UnprocessableEntityException,
 } from '@nestjs/common';
 import type { Prisma } from '../generated/prisma/client.js';
 import { PrismaService } from '../prisma/prisma.service.js';
@@ -59,10 +60,31 @@ export class ProjectsService {
   }
 
   async publish(id: string): Promise<ProjectWithTechnologies> {
-    await this.findOne(id);
+    const project = await this.findOne(id);
+    const missing: string[] = [];
+    if (!project.summary) {
+      missing.push('summary');
+    }
+    if (project.technologies.length === 0) {
+      missing.push('technologies');
+    }
+    if (missing.length > 0) {
+      throw new UnprocessableEntityException(
+        `Project cannot be published without: ${missing.join(', ')}`,
+      );
+    }
     return this.prisma.project.update({
       where: { id },
       data: { published: true },
+      include: withTechnologies,
+    });
+  }
+
+  async unpublish(id: string): Promise<ProjectWithTechnologies> {
+    await this.findOne(id);
+    return this.prisma.project.update({
+      where: { id },
+      data: { published: false },
       include: withTechnologies,
     });
   }

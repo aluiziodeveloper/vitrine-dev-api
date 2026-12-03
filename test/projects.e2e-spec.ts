@@ -166,4 +166,33 @@ describe('Projects (e2e)', () => {
       expect(response.body.message).toBe(`Unknown technologies: ${UNKNOWN_ID}`);
     });
   });
+
+  describe('POST /projects/:id/publish', () => {
+    it('responds 422 when the project is incomplete', async () => {
+      const response = await request(app.getHttpServer())
+        .post(`/projects/${DRAFT_ID}/publish`)
+        .expect(422);
+
+      expect(response.body.message).toBe(
+        'Project cannot be published without: summary, technologies',
+      );
+    });
+
+    it('publishes a complete project', async () => {
+      await request(app.getHttpServer())
+        .patch(`/projects/${DRAFT_ID}`)
+        .send({ summary: 'A API do meu portfólio.' })
+        .expect(200);
+      await request(app.getHttpServer())
+        .put(`/projects/${DRAFT_ID}/technologies`)
+        .send({ technologyIds: [NESTJS_ID] })
+        .expect(200);
+
+      const response = await request(app.getHttpServer())
+        .post(`/projects/${DRAFT_ID}/publish`)
+        .expect(200);
+
+      expect(response.body.published).toBe(true);
+    });
+  });
 });
