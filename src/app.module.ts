@@ -4,7 +4,6 @@ import {
   type NestModule,
   StandardSchemaValidationPipe,
 } from '@nestjs/common';
-import { AuthenticationModule } from '@nestjs/authentication';
 import { ConfigModule } from '@nestjs/config';
 import { APP_FILTER, APP_INTERCEPTOR, APP_PIPE } from '@nestjs/core';
 import { AppController } from './app.controller.js';
@@ -17,6 +16,7 @@ import { ErrorResponseFilter } from './common/error-response.filter.js';
 import { ResponseTimeInterceptor } from './common/response-time.interceptor.js';
 import { RequestIdMiddleware } from './common/request-id.middleware.js';
 import { UsersModule } from './users/users.module.js';
+import { AuthModule } from './auth/auth.module.js';
 
 @Module({
   imports: [
@@ -25,7 +25,7 @@ import { UsersModule } from './users/users.module.js';
     TechnologiesModule,
     ContactModule,
     UsersModule,
-    AuthenticationModule.forRoot({ globalGuard: false }),
+    AuthModule,
   ],
   controllers: [AppController],
   providers: [

@@ -15,6 +15,7 @@ jobs:
     runs-on: ubuntu-latest
     env:
       DATABASE_URL: postgresql://vitrine:vitrine@localhost:5432/vitrine
+      JWT_SECRET: ci-only-secret-with-at-least-32-characters
     services:
       db:
         image: postgres:18.7-alpine
