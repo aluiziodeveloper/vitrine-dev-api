@@ -1,0 +1,19 @@
+# Coleção de requisições da Vitrine Dev.
+# No VS Code, com a extensão REST Client, clique em "Send Request"
+# acima de cada pedido. Rode a API antes: npm run start:dev
+
+@baseUrl = http://localhost:3000
+
+### Entra como dono
+# @name signIn
+POST {{baseUrl}}/auth/sign-in
+Content-Type: application/json
+
+{
+  "email": "dono@exemplo.com",
+  "password": "troque-esta-senha"
+}
+
+### O modelo de IA está respondendo?
+GET {{baseUrl}}/ai/status
+Authorization: Bearer {{signIn.response.body.accessToken}}
