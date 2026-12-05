@@ -5,6 +5,7 @@ export interface AiStatus {
   provider: string;
   model: string;
   answer: string;
+  outputTokens: number;
   ms: number;
 }
 
@@ -14,7 +15,7 @@ export class AiStatusService {
 
   async check(): Promise<AiStatus> {
     const startedAt = performance.now();
-    const { text, model } = await this.ai.generateText({
+    const { text, model, usage } = await this.ai.generateText({
       label: 'ai-status',
       prompt: 'Responda apenas com a palavra ok.',
     });
@@ -22,6 +23,7 @@ export class AiStatusService {
       provider: model.provider,
       model: model.modelId,
       answer: text.trim(),
+      outputTokens: usage.outputTokens,
       ms: Math.round(performance.now() - startedAt),
     };
   }

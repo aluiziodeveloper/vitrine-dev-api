@@ -6,6 +6,9 @@ export const envSchema = z.object({
   JWT_SECRET: z.string().min(32),
   // Where the site runs: only this origin may read the API from a browser.
   CORS_ORIGIN: z.url().transform((url) => new URL(url).origin),
+  // "fake" for the fake model, or the name of a model in Ollama (qwen3:1.7b).
+  AI_MODEL: z.string().trim().min(1).default('fake'),
+  OLLAMA_URL: z.url().default('http://localhost:11434/v1'),
 });
 
 export type Env = z.infer<typeof envSchema>;
