@@ -7,6 +7,7 @@ import { createAiOptions } from './ai-options.js';
 function configWith(aiModel: string) {
   const values: Partial<Env> = {
     AI_MODEL: aiModel,
+    AI_TIMEOUT_SECONDS: 45,
     OLLAMA_URL: 'http://localhost:11434/v1',
   };
   return {
@@ -26,6 +27,10 @@ describe('createAiOptions', () => {
     expect(defaultModel('fake')).toBeInstanceOf(FakeModel);
   });
 
+  it('keeps the fake model when the AI is turned off', () => {
+    expect(defaultModel('off')).toBeInstanceOf(FakeModel);
+  });
+
   it('uses the Ollama model named in AI_MODEL', () => {
     const model = defaultModel('qwen3:1.7b');
 
@@ -39,5 +44,11 @@ describe('createAiOptions', () => {
     expect(defaults?.providerOptions).toEqual({
       ollama: { reasoningEffort: 'none' },
     });
+  });
+
+  it('gives up after AI_TIMEOUT_SECONDS, with one more attempt (RN09)', () => {
+    const { defaults } = createAiOptions(configWith('qwen3:1.7b'));
+
+    expect(defaults).toMatchObject({ timeout: '45s', retry: { attempts: 2 } });
   });
 });

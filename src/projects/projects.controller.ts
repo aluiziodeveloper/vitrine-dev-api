@@ -12,8 +12,10 @@ import {
   Put,
   Query,
   Res,
+  UseGuards,
 } from '@nestjs/common';
 import type { Response } from 'express';
+import { AiAvailableGuard } from '../ai/ai-available.guard.js';
 import {
   type DraftProjectDto,
   draftProjectSchema,
@@ -68,6 +70,7 @@ export class ProjectsController {
 
   // RN08: the draft is only an answer. Nothing is saved until the owner sends it.
   @Post('drafts')
+  @UseGuards(AiAvailableGuard)
   @HttpCode(HttpStatus.OK)
   draft(
     @Body({ schema: draftProjectSchema }) input: DraftProjectDto,

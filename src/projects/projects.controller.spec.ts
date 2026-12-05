@@ -1,5 +1,6 @@
 import { AiModule } from '@nestjs/ai';
 import { FakeModel } from '@nestjs/ai/testing';
+import { ConfigService } from '@nestjs/config';
 import { Test, TestingModule } from '@nestjs/testing';
 import { PrismaService } from '../prisma/prisma.service.js';
 import { FakePrismaService } from '../prisma/prisma.service.fake.js';
@@ -17,6 +18,7 @@ describe('ProjectsController', () => {
       providers: [
         ProjectsService,
         ProjectDraftService,
+        ConfigService,
         { provide: PrismaService, useValue: new FakePrismaService() },
       ],
     }).compile();
