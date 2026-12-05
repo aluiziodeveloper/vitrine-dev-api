@@ -54,8 +54,8 @@ jobs:
       - name: Type check
         run: npm run typecheck
 
-      - name: Unit tests
-        run: npm test
+      - name: Unit tests, with the coverage threshold
+        run: npm run test:cov
 
       - name: End-to-end tests
         run: npm run test:e2e
