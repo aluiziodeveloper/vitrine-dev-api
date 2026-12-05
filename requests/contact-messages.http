@@ -28,6 +28,14 @@ Content-Type: application/json
 GET {{baseUrl}}/contact-messages
 Authorization: Bearer {{signIn.response.body.accessToken}}
 
+### Lista só as propostas de trabalho, segundo a triagem da IA
+GET {{baseUrl}}/contact-messages?category=proposal
+Authorization: Bearer {{signIn.response.body.accessToken}}
+
+### Lista as que ficaram sem classificação
+GET {{baseUrl}}/contact-messages?category=unclassified
+Authorization: Bearer {{signIn.response.body.accessToken}}
+
 ### Mostra a mensagem enviada
 GET {{baseUrl}}/contact-messages/{{sendMessage.response.body.id}}
 Authorization: Bearer {{signIn.response.body.accessToken}}

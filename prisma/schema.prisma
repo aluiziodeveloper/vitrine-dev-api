@@ -39,14 +39,24 @@ model Technology {
 }
 
 model ContactMessage {
-  id         String    @id @default(uuid(7)) @db.Uuid
+  id         String           @id @default(uuid(7)) @db.Uuid
   name       String
   email      String
   message    String
+  // Triage by the AI (RN09, RN10): null is "unclassified".
+  category   ContactCategory?
+  aiSummary  String?
   archivedAt DateTime?
-  createdAt  DateTime  @default(now())
+  createdAt  DateTime         @default(now())
 
   @@map("contact_messages")
+}
+
+enum ContactCategory {
+  proposal
+  question
+  compliment
+  spam
 }
 
 model User {

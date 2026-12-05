@@ -1,5 +1,6 @@
 import { z } from 'zod';
 import { paginationQuerySchema } from '../common/pagination.js';
+import { contactCategories } from './contact-triage.schemas.js';
 
 export const createContactMessageSchema = z.strictObject({
   name: z.string().trim().min(1).max(100),
@@ -13,6 +14,7 @@ export type CreateContactMessageDto = z.infer<
 
 export const listContactMessagesQuerySchema = paginationQuerySchema.extend({
   archived: z.stringbool().default(false),
+  category: z.enum([...contactCategories, 'unclassified']).optional(),
 });
 
 export type ListContactMessagesQuery = z.infer<

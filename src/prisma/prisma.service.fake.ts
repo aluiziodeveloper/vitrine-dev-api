@@ -23,6 +23,11 @@ interface ProjectData {
   technologies?: { set: { id: string }[] };
 }
 
+interface MessageWhere {
+  archivedAt: null | { not: null };
+  category?: ContactMessage['category'];
+}
+
 interface Include {
   technologies?: unknown;
 }
@@ -218,11 +223,13 @@ export class FakePrismaService {
 
   contactMessages: ContactMessage[] = [];
 
-  private filterMessages(where: { archivedAt: null | { not: null } }) {
-    return this.contactMessages.filter((message) =>
-      where.archivedAt === null
-        ? message.archivedAt === null
-        : message.archivedAt !== null,
+  private filterMessages(where: MessageWhere) {
+    return this.contactMessages.filter(
+      (message) =>
+        (where.archivedAt === null
+          ? message.archivedAt === null
+          : message.archivedAt !== null) &&
+        (where.category === undefined || message.category === where.category),
     );
   }
 
@@ -233,6 +240,8 @@ export class FakePrismaService {
       const message: ContactMessage = {
         id: randomUUID(),
         ...args.data,
+        category: null,
+        aiSummary: null,
         archivedAt: null,
         createdAt: new Date(),
       };
@@ -241,13 +250,13 @@ export class FakePrismaService {
     },
 
     findMany: async (args: {
-      where: { archivedAt: null | { not: null } };
+      where: MessageWhere;
       skip: number;
       take: number;
     }) =>
       this.filterMessages(args.where).slice(args.skip, args.skip + args.take),
 
-    count: async (args: { where: { archivedAt: null | { not: null } } }) =>
+    count: async (args: { where: MessageWhere }) =>
       this.filterMessages(args.where).length,
 
     findUnique: async (args: { where: { id: string } }) =>
@@ -256,7 +265,7 @@ export class FakePrismaService {
 
     update: async (args: {
       where: { id: string };
-      data: { archivedAt: Date };
+      data: Partial<ContactMessage>;
     }) => {
       const message = this.contactMessages.find(
         (item) => item.id === args.where.id,

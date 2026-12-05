@@ -7,4 +7,8 @@ export const fakeObjects: Record<string, unknown> = {
       'Uma API de lista de tarefas feita com NestJS e PostgreSQL. Cada usuário entra com login e vê só as suas tarefas.',
     technologies: ['NestJS', 'PostgreSQL'],
   },
+  ContactTriage: {
+    category: 'question',
+    summary: 'Pergunta sobre um projeto do portfólio.',
+  },
 };
