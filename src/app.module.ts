@@ -6,6 +6,7 @@ import {
 } from '@nestjs/common';
 import { AiModule } from '@nestjs/ai';
 import { ConfigModule, ConfigService } from '@nestjs/config';
+import { EventEmitterModule } from '@nestjs/event-emitter';
 import { APP_FILTER, APP_GUARD, APP_INTERCEPTOR, APP_PIPE } from '@nestjs/core';
 import { ThrottlerGuard, ThrottlerModule } from '@nestjs/throttler';
 import { AppController } from './app.controller.js';
@@ -29,6 +30,7 @@ import { createAiOptions } from './ai/ai-options.js';
       throttlers: [{ ttl: 60_000, limit: 100 }],
       errorMessage: 'Too many requests, try again later',
     }),
+    EventEmitterModule.forRoot(),
     AiModule.forRootAsync({
       isGlobal: true,
       inject: [ConfigService],

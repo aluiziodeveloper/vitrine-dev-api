@@ -1,11 +1,13 @@
-import { Logger, NotFoundException } from '@nestjs/common';
-import { AiModule } from '@nestjs/ai';
-import { type FakeAnswer, FakeModel } from '@nestjs/ai/testing';
+import { NotFoundException } from '@nestjs/common';
+import { EventEmitter2 } from '@nestjs/event-emitter';
 import { Test, TestingModule } from '@nestjs/testing';
 import { PrismaService } from '../prisma/prisma.service.js';
 import { FakePrismaService } from '../prisma/prisma.service.fake.js';
 import { ContactService } from './contact.service.js';
-import { ContactTriageService } from './contact-triage.service.js';
+import {
+  CONTACT_MESSAGE_CREATED,
+  ContactMessageCreatedEvent,
+} from './contact-message-created.event.js';
 
 const UNKNOWN_ID = '00000000-0000-4000-8000-000000000000';
 const inbox = { page: 1, pageSize: 10, archived: false };
@@ -17,23 +19,17 @@ const ana = {
 
 describe('ContactService', () => {
   let service: ContactService;
-  let answer: FakeAnswer;
+  let prisma: FakePrismaService;
+  let events: EventEmitter2;
 
   beforeEach(async () => {
-    answer = {
-      object: { category: 'proposal', summary: 'Conversa sobre uma vaga.' },
-    };
+    prisma = new FakePrismaService();
+    events = new EventEmitter2();
     const module: TestingModule = await Test.createTestingModule({
-      imports: [
-        AiModule.forRoot({
-          models: { default: new FakeModel(() => answer) },
-          defaults: { retry: false },
-        }),
-      ],
       providers: [
         ContactService,
-        ContactTriageService,
-        { provide: PrismaService, useValue: new FakePrismaService() },
+        { provide: PrismaService, useValue: prisma },
+        { provide: EventEmitter2, useValue: events },
       ],
     }).compile();
 
@@ -67,32 +63,31 @@ describe('ContactService', () => {
     expect((await service.findAll({ ...inbox, archived: true })).total).toBe(1);
   });
 
-  it('saves the triage of the model with the message', async () => {
+  it('announces the new message, for the triage in the background', async () => {
+    const emit = vi.spyOn(events, 'emit');
+
     const message = await service.create(ana);
 
-    expect(message).toMatchObject({
-      category: 'proposal',
-      aiSummary: 'Conversa sobre uma vaga.',
-    });
+    expect(emit).toHaveBeenCalledWith(
+      CONTACT_MESSAGE_CREATED,
+      new ContactMessageCreatedEvent(message.id, ana.message),
+    );
   });
 
-  it('keeps the message unclassified when the model fails (RN09)', async () => {
-    answer = new Error('model is down');
-    vi.spyOn(Logger.prototype, 'warn').mockImplementation(() => {});
-
+  it('answers before the triage', async () => {
     const message = await service.create(ana);
 
     expect(message).toMatchObject({ category: null, aiSummary: null });
   });
 
   it('filters the inbox by category', async () => {
+    const first = await service.create(ana);
     await service.create(ana);
-    answer = { object: { category: 'spam', summary: 'Propaganda.' } };
-    await service.create(ana);
+    prisma.contactMessages[0].category = 'spam';
 
     const page = await service.findAll({ ...inbox, category: 'spam' });
 
-    expect(page.items.map((message) => message.category)).toEqual(['spam']);
+    expect(page.items.map((message) => message.id)).toEqual([first.id]);
   });
 
   it('throws NotFoundException for an unknown id', async () => {
