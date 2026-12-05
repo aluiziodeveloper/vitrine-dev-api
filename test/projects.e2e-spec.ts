@@ -3,7 +3,9 @@ import { INestApplication } from '@nestjs/common';
 import request from 'supertest';
 import { App } from 'supertest/types.js';
 import { AppModule } from './../src/app.module.js';
+import { pageSchema } from './../src/common/pagination.js';
 import { PrismaService } from './../src/prisma/prisma.service.js';
+import { projectSchema } from './../src/projects/project.schemas.js';
 import { type OwnerRequests, signInAsOwner } from './owner.js';
 
 const PUBLISHED_ID = 'dafc2486-6bc4-4734-aa49-c300dc4c38de';
@@ -270,6 +272,16 @@ describe('Projects (e2e)', () => {
 
       expect(nest.body.total).toBe(1);
       expect(postgres.body.total).toBe(0);
+    });
+
+    it('answers what the document describes', async () => {
+      const response = await request(app.getHttpServer())
+        .get('/portfolio/projects')
+        .expect(200);
+
+      expect(() =>
+        pageSchema(projectSchema).parse(response.body),
+      ).not.toThrow();
     });
 
     it('rejects more than 50 items per page', async () => {

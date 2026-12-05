@@ -11,11 +11,13 @@ import {
   Query,
   Res,
 } from '@nestjs/common';
+import { ApiCreatedResponse, ApiOkResponse } from '@nestjs/swagger';
 import { Throttle } from '@nestjs/throttler';
 import type { Response } from 'express';
-import type { Page } from '../common/pagination.js';
+import { type Page, pageSchema } from '../common/pagination.js';
 import type { ContactMessage } from '../generated/prisma/client.js';
 import {
+  contactMessageSchema,
   type CreateContactMessageDto,
   createContactMessageSchema,
   type ListContactMessagesQuery,
@@ -30,6 +32,7 @@ export class ContactController {
   @Public()
   @Throttle({ default: { limit: 5, ttl: 60_000 } })
   @Post()
+  @ApiCreatedResponse({ standardSchema: contactMessageSchema })
   async create(
     @Body({ schema: createContactMessageSchema })
     input: CreateContactMessageDto,
@@ -41,6 +44,7 @@ export class ContactController {
   }
 
   @Get()
+  @ApiOkResponse({ standardSchema: pageSchema(contactMessageSchema) })
   findAll(
     @Query({ schema: listContactMessagesQuerySchema })
     query: ListContactMessagesQuery,
@@ -49,11 +53,13 @@ export class ContactController {
   }
 
   @Get(':id')
+  @ApiOkResponse({ standardSchema: contactMessageSchema })
   findOne(@Param('id', ParseUUIDPipe) id: string): Promise<ContactMessage> {
     return this.contactService.findOne(id);
   }
 
   @Post(':id/archive')
+  @ApiOkResponse({ standardSchema: contactMessageSchema })
   @HttpCode(HttpStatus.OK)
   archive(@Param('id', ParseUUIDPipe) id: string): Promise<ContactMessage> {
     return this.contactService.archive(id);

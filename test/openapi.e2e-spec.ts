@@ -57,4 +57,18 @@ describe('OpenAPI (e2e)', () => {
     expect(body.required).toEqual(['title']);
     expect(body.properties.title).toMatchObject({ maxLength: 100 });
   });
+
+  it('describes the answer of a route with a named schema', async () => {
+    const response = await request(app.getHttpServer())
+      .get('/docs-json')
+      .expect(200);
+
+    const ok = response.body.paths['/projects/{id}'].get.responses['200'];
+    expect(ok.content['application/json'].schema).toEqual({
+      $ref: '#/components/schemas/Project',
+    });
+    expect(Object.keys(response.body.components.schemas)).toEqual(
+      expect.arrayContaining(['Project', 'Technology', 'ContactMessage']),
+    );
+  });
 });

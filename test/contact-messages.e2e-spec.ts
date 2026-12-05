@@ -3,6 +3,7 @@ import { INestApplication } from '@nestjs/common';
 import request from 'supertest';
 import { App } from 'supertest/types.js';
 import { AppModule } from './../src/app.module.js';
+import { contactMessageSchema } from './../src/contact/contact-message.schemas.js';
 import { PrismaService } from './../src/prisma/prisma.service.js';
 import { type OwnerRequests, signInAsOwner } from './owner.js';
 
@@ -42,6 +43,15 @@ describe('Contact messages (e2e)', () => {
     expect(response.headers.location).toBe(
       `/contact-messages/${response.body.id}`,
     );
+  });
+
+  it('answers what the document describes', async () => {
+    const response = await request(app.getHttpServer())
+      .post('/contact-messages')
+      .send(message)
+      .expect(201);
+
+    expect(() => contactMessageSchema.parse(response.body)).not.toThrow();
   });
 
   it('blocks the sixth message within a minute (rnf03)', async () => {

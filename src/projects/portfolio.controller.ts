@@ -1,9 +1,11 @@
 import { Public } from '@nestjs/authentication';
 import { Controller, Get, Param, Query } from '@nestjs/common';
-import type { Page } from '../common/pagination.js';
+import { ApiOkResponse } from '@nestjs/swagger';
+import { type Page, pageSchema } from '../common/pagination.js';
 import {
   type PortfolioQuery,
   portfolioQuerySchema,
+  projectSchema,
 } from './project.schemas.js';
 import {
   type ProjectWithTechnologies,
@@ -16,6 +18,7 @@ export class PortfolioController {
   constructor(private readonly projectsService: ProjectsService) {}
 
   @Get('projects')
+  @ApiOkResponse({ standardSchema: pageSchema(projectSchema) })
   findPublished(
     @Query({ schema: portfolioQuerySchema }) query: PortfolioQuery,
   ): Promise<Page<ProjectWithTechnologies>> {
@@ -23,6 +26,7 @@ export class PortfolioController {
   }
 
   @Get('projects/:slug')
+  @ApiOkResponse({ standardSchema: projectSchema })
   findPublishedBySlug(
     @Param('slug') slug: string,
   ): Promise<ProjectWithTechnologies> {
