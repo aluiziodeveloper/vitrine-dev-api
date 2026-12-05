@@ -6,3 +6,18 @@ export const signInSchema = z.strictObject({
 });
 
 export type SignInDto = z.infer<typeof signInSchema>;
+
+export const accessTokenSchema = z
+  .strictObject({
+    accessToken: z.string(),
+    expiresIn: z.int().meta({ description: 'Segundos até o token vencer' }),
+  })
+  .meta({ id: 'AccessToken' });
+
+export const userSchema = z
+  .strictObject({
+    id: z.uuid(),
+    email: z.email(),
+    createdAt: z.iso.datetime(),
+  })
+  .meta({ id: 'User' });

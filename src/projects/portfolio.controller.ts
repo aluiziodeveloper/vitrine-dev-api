@@ -1,6 +1,7 @@
 import { Public } from '@nestjs/authentication';
 import { Controller, Get, Param, Query } from '@nestjs/common';
 import { ApiOkResponse } from '@nestjs/swagger';
+import { ApiError } from '../common/api-docs.js';
 import { type Page, pageSchema } from '../common/pagination.js';
 import {
   type PortfolioQuery,
@@ -27,6 +28,7 @@ export class PortfolioController {
 
   @Get('projects/:slug')
   @ApiOkResponse({ standardSchema: projectSchema })
+  @ApiError(404, 'Projeto não encontrado, ou ainda não publicado (RN01)')
   findPublishedBySlug(
     @Param('slug') slug: string,
   ): Promise<ProjectWithTechnologies> {

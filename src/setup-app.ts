@@ -10,5 +10,8 @@ export function setupApp(app: INestApplication): void {
   const config = app.get<ConfigService<Env, true>>(ConfigService);
   app.use(helmet());
   app.enableCors({ origin: config.get('CORS_ORIGIN', { infer: true }) });
-  SwaggerModule.setup('docs', app, createOpenApiDocument(app));
+  SwaggerModule.setup('docs', app, createOpenApiDocument(app), {
+    // The token typed in Authorize survives a reload of the page.
+    swaggerOptions: { persistAuthorization: true },
+  });
 }

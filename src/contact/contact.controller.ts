@@ -14,6 +14,7 @@ import {
 import { ApiCreatedResponse, ApiOkResponse } from '@nestjs/swagger';
 import { Throttle } from '@nestjs/throttler';
 import type { Response } from 'express';
+import { ApiError, ApiOwner } from '../common/api-docs.js';
 import { type Page, pageSchema } from '../common/pagination.js';
 import type { ContactMessage } from '../generated/prisma/client.js';
 import {
@@ -33,6 +34,8 @@ export class ContactController {
   @Throttle({ default: { limit: 5, ttl: 60_000 } })
   @Post()
   @ApiCreatedResponse({ standardSchema: contactMessageSchema })
+  @ApiError(400, 'O corpo não passou na validação')
+  @ApiError(429, 'Mais de 5 mensagens no mesmo minuto (RNF03)')
   async create(
     @Body({ schema: createContactMessageSchema })
     input: CreateContactMessageDto,
@@ -44,6 +47,7 @@ export class ContactController {
   }
 
   @Get()
+  @ApiOwner()
   @ApiOkResponse({ standardSchema: pageSchema(contactMessageSchema) })
   findAll(
     @Query({ schema: listContactMessagesQuerySchema })
@@ -53,12 +57,14 @@ export class ContactController {
   }
 
   @Get(':id')
+  @ApiOwner()
   @ApiOkResponse({ standardSchema: contactMessageSchema })
   findOne(@Param('id', ParseUUIDPipe) id: string): Promise<ContactMessage> {
     return this.contactService.findOne(id);
   }
 
   @Post(':id/archive')
+  @ApiOwner()
   @ApiOkResponse({ standardSchema: contactMessageSchema })
   @HttpCode(HttpStatus.OK)
   archive(@Param('id', ParseUUIDPipe) id: string): Promise<ContactMessage> {

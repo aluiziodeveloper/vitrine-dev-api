@@ -13,6 +13,7 @@ import {
 import { ApiCreatedResponse, ApiOkResponse } from '@nestjs/swagger';
 import type { Response } from 'express';
 import { z } from 'zod';
+import { ApiError, ApiOwner } from '../common/api-docs.js';
 import type { Technology } from '../generated/prisma/client.js';
 import { TechnologiesService } from './technologies.service.js';
 import {
@@ -22,6 +23,7 @@ import {
 } from './technology.schemas.js';
 
 @Controller('technologies')
+@ApiOwner()
 export class TechnologiesController {
   constructor(private readonly technologiesService: TechnologiesService) {}
 
@@ -39,6 +41,7 @@ export class TechnologiesController {
 
   @Post()
   @ApiCreatedResponse({ standardSchema: technologySchema })
+  @ApiError(409, 'Já existe uma tecnologia com esse nome (RN04)')
   async create(
     @Body({ schema: createTechnologySchema }) input: CreateTechnologyDto,
     @Res({ passthrough: true }) response: Response,
