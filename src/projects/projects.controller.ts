@@ -14,12 +14,15 @@ import {
   Res,
   UseGuards,
 } from '@nestjs/common';
+import { ApiCreatedResponse, ApiOkResponse } from '@nestjs/swagger';
 import type { Response } from 'express';
+import { z } from 'zod';
 import { AiAvailableGuard } from '../ai/ai-available.guard.js';
 import {
   type DraftProjectDto,
   draftProjectSchema,
   type ProjectDraft,
+  projectDraftSchema,
 } from './project-draft.schemas.js';
 import { ProjectDraftService } from './project-draft.service.js';
 import {
@@ -27,6 +30,7 @@ import {
   createProjectSchema,
   type ListProjectsQuery,
   listProjectsQuerySchema,
+  projectSchema,
   type SetProjectTechnologiesDto,
   setProjectTechnologiesSchema,
   type UpdateProjectDto,
@@ -45,6 +49,7 @@ export class ProjectsController {
   ) {}
 
   @Get()
+  @ApiOkResponse({ standardSchema: z.array(projectSchema) })
   findAll(
     @Query({ schema: listProjectsQuerySchema }) query: ListProjectsQuery,
   ): Promise<ProjectWithTechnologies[]> {
@@ -52,6 +57,7 @@ export class ProjectsController {
   }
 
   @Get(':id')
+  @ApiOkResponse({ standardSchema: projectSchema })
   findOne(
     @Param('id', ParseUUIDPipe) id: string,
   ): Promise<ProjectWithTechnologies> {
@@ -59,6 +65,7 @@ export class ProjectsController {
   }
 
   @Post()
+  @ApiCreatedResponse({ standardSchema: projectSchema })
   async create(
     @Body({ schema: createProjectSchema }) input: CreateProjectDto,
     @Res({ passthrough: true }) response: Response,
@@ -72,6 +79,7 @@ export class ProjectsController {
   @Post('drafts')
   @UseGuards(AiAvailableGuard)
   @HttpCode(HttpStatus.OK)
+  @ApiOkResponse({ standardSchema: projectDraftSchema })
   draft(
     @Body({ schema: draftProjectSchema }) input: DraftProjectDto,
   ): Promise<ProjectDraft> {
@@ -79,6 +87,7 @@ export class ProjectsController {
   }
 
   @Post(':id/publish')
+  @ApiOkResponse({ standardSchema: projectSchema })
   @HttpCode(HttpStatus.OK)
   publish(
     @Param('id', ParseUUIDPipe) id: string,
@@ -87,6 +96,7 @@ export class ProjectsController {
   }
 
   @Post(':id/feature')
+  @ApiOkResponse({ standardSchema: projectSchema })
   @HttpCode(HttpStatus.OK)
   feature(
     @Param('id', ParseUUIDPipe) id: string,
@@ -95,6 +105,7 @@ export class ProjectsController {
   }
 
   @Post(':id/unfeature')
+  @ApiOkResponse({ standardSchema: projectSchema })
   @HttpCode(HttpStatus.OK)
   unfeature(
     @Param('id', ParseUUIDPipe) id: string,
@@ -103,6 +114,7 @@ export class ProjectsController {
   }
 
   @Post(':id/unpublish')
+  @ApiOkResponse({ standardSchema: projectSchema })
   @HttpCode(HttpStatus.OK)
   unpublish(
     @Param('id', ParseUUIDPipe) id: string,
@@ -111,6 +123,7 @@ export class ProjectsController {
   }
 
   @Patch(':id')
+  @ApiOkResponse({ standardSchema: projectSchema })
   update(
     @Param('id', ParseUUIDPipe) id: string,
     @Body({ schema: updateProjectSchema }) input: UpdateProjectDto,
@@ -119,6 +132,7 @@ export class ProjectsController {
   }
 
   @Put(':id/technologies')
+  @ApiOkResponse({ standardSchema: projectSchema })
   setTechnologies(
     @Param('id', ParseUUIDPipe) id: string,
     @Body({ schema: setProjectTechnologiesSchema })

@@ -13,3 +13,13 @@ export interface Page<T> {
   pageSize: number;
   total: number;
 }
+
+/** How a page of items looks in the OpenAPI document. */
+export function pageSchema<T extends z.ZodType>(item: T) {
+  return z.strictObject({
+    items: z.array(item),
+    page: z.int().min(1),
+    pageSize: z.int().min(1).max(50),
+    total: z.int().min(0),
+  });
+}

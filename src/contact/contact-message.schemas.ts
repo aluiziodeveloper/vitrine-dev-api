@@ -20,3 +20,17 @@ export const listContactMessagesQuerySchema = paginationQuerySchema.extend({
 export type ListContactMessagesQuery = z.infer<
   typeof listContactMessagesQuerySchema
 >;
+
+// What the API answers: it documents the response, and a test checks it.
+export const contactMessageSchema = z
+  .strictObject({
+    id: z.uuid(),
+    name: z.string(),
+    email: z.string(),
+    message: z.string(),
+    category: z.enum(contactCategories).nullable(),
+    aiSummary: z.string().nullable(),
+    archivedAt: z.iso.datetime().nullable(),
+    createdAt: z.iso.datetime(),
+  })
+  .meta({ id: 'ContactMessage' });

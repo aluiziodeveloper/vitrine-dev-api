@@ -4,6 +4,7 @@ import { App } from 'supertest/types.js';
 import { AppModule } from './../src/app.module.js';
 import { Prisma } from './../src/generated/prisma/client.js';
 import { PrismaService } from './../src/prisma/prisma.service.js';
+import { technologySchema } from './../src/technologies/technology.schemas.js';
 import { type OwnerRequests, signInAsOwner } from './owner.js';
 
 const prismaError = (code: string) =>
@@ -42,6 +43,12 @@ describe('Technologies (e2e)', () => {
     expect(
       response.body.map((technology: { name: string }) => technology.name),
     ).toEqual(['NestJS', 'PostgreSQL']);
+  });
+
+  it('answers what the document describes', async () => {
+    const response = await owner.get('/technologies').expect(200);
+
+    expect(() => technologySchema.array().parse(response.body)).not.toThrow();
   });
 
   it('creates a technology', async () => {
