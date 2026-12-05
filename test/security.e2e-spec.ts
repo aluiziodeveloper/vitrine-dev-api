@@ -1,24 +1,16 @@
-import { Test, TestingModule } from '@nestjs/testing';
 import { INestApplication } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
 import request from 'supertest';
 import { App } from 'supertest/types.js';
-import { AppModule } from './../src/app.module.js';
 import type { Env } from './../src/config/env.js';
-import { setupApp } from './../src/setup-app.js';
+import { createE2eApp } from './e2e-app.js';
 
 describe('Security (e2e)', () => {
   let app: INestApplication<App>;
   let site: string;
 
   beforeEach(async () => {
-    const moduleFixture: TestingModule = await Test.createTestingModule({
-      imports: [AppModule],
-    }).compile();
-
-    app = moduleFixture.createNestApplication();
-    setupApp(app);
-    await app.init();
+    app = await createE2eApp();
     site = app
       .get<ConfigService<Env, true>>(ConfigService)
       .get('CORS_ORIGIN', { infer: true });

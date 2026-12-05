@@ -1,12 +1,11 @@
-import { Test, TestingModule } from '@nestjs/testing';
 import { INestApplication } from '@nestjs/common';
 import request from 'supertest';
 import { App } from 'supertest/types.js';
-import { AppModule } from './../src/app.module.js';
 import { pageSchema } from './../src/common/pagination.js';
 import { PrismaService } from './../src/prisma/prisma.service.js';
 import { projectSchema } from './../src/projects/project.schemas.js';
 import { type OwnerRequests, signInAsOwner } from './owner.js';
+import { createE2eApp } from './e2e-app.js';
 
 const PUBLISHED_ID = 'dafc2486-6bc4-4734-aa49-c300dc4c38de';
 const DRAFT_ID = 'b444b5fa-3370-4a0c-87e7-adef1ad71b27';
@@ -19,12 +18,7 @@ describe('Projects (e2e)', () => {
   let owner: OwnerRequests;
 
   beforeEach(async () => {
-    const moduleFixture: TestingModule = await Test.createTestingModule({
-      imports: [AppModule],
-    }).compile();
-
-    app = moduleFixture.createNestApplication();
-    await app.init();
+    app = await createE2eApp();
     owner = await signInAsOwner(app);
 
     const prisma = app.get(PrismaService);

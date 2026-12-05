@@ -1,11 +1,10 @@
-import { Test, TestingModule } from '@nestjs/testing';
 import { INestApplication } from '@nestjs/common';
 import { App } from 'supertest/types.js';
-import { AppModule } from './../src/app.module.js';
 import { Prisma } from './../src/generated/prisma/client.js';
 import { PrismaService } from './../src/prisma/prisma.service.js';
 import { technologySchema } from './../src/technologies/technology.schemas.js';
 import { type OwnerRequests, signInAsOwner } from './owner.js';
+import { createE2eApp } from './e2e-app.js';
 
 const prismaError = (code: string) =>
   new Prisma.PrismaClientKnownRequestError('Prisma error', {
@@ -18,12 +17,7 @@ describe('Technologies (e2e)', () => {
   let owner: OwnerRequests;
 
   beforeEach(async () => {
-    const moduleFixture: TestingModule = await Test.createTestingModule({
-      imports: [AppModule],
-    }).compile();
-
-    app = moduleFixture.createNestApplication();
-    await app.init();
+    app = await createE2eApp();
     owner = await signInAsOwner(app);
 
     const prisma = app.get(PrismaService);

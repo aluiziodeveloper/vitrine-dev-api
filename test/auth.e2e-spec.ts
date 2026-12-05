@@ -1,10 +1,9 @@
-import { Test, TestingModule } from '@nestjs/testing';
 import { INestApplication } from '@nestjs/common';
 import request from 'supertest';
 import { App } from 'supertest/types.js';
-import { AppModule } from './../src/app.module.js';
 import { PrismaService } from './../src/prisma/prisma.service.js';
 import { UsersService } from './../src/users/users.service.js';
+import { createE2eApp } from './e2e-app.js';
 
 const owner = { email: 'dono@exemplo.com', password: 'uma senha bem comprida' };
 
@@ -12,12 +11,7 @@ describe('Auth (e2e)', () => {
   let app: INestApplication<App>;
 
   beforeEach(async () => {
-    const moduleFixture: TestingModule = await Test.createTestingModule({
-      imports: [AppModule],
-    }).compile();
-
-    app = moduleFixture.createNestApplication();
-    await app.init();
+    app = await createE2eApp();
 
     await app.get(PrismaService).user.deleteMany();
     await app.get(UsersService).create(owner.email, owner.password);
