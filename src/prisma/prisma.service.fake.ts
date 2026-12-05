@@ -17,6 +17,7 @@ interface ProjectData {
   slug?: string;
   title?: string;
   summary?: string | null;
+  description?: string | null;
   published?: boolean;
   featuredAt?: Date | null;
   technologies?: { set: { id: string }[] };
@@ -117,6 +118,7 @@ export class FakePrismaService {
         slug: args.data.slug ?? '',
         title: args.data.title ?? '',
         summary: args.data.summary ?? null,
+        description: args.data.description ?? null,
         published: args.data.published ?? false,
         featuredAt: args.data.featuredAt ?? null,
         createdAt: now,

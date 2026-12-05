@@ -15,6 +15,12 @@ import {
 } from '@nestjs/common';
 import type { Response } from 'express';
 import {
+  type DraftProjectDto,
+  draftProjectSchema,
+  type ProjectDraft,
+} from './project-draft.schemas.js';
+import { ProjectDraftService } from './project-draft.service.js';
+import {
   type CreateProjectDto,
   createProjectSchema,
   type ListProjectsQuery,
@@ -31,7 +37,10 @@ import {
 
 @Controller('projects')
 export class ProjectsController {
-  constructor(private readonly projectsService: ProjectsService) {}
+  constructor(
+    private readonly projectsService: ProjectsService,
+    private readonly projectDraftService: ProjectDraftService,
+  ) {}
 
   @Get()
   findAll(
@@ -55,6 +64,15 @@ export class ProjectsController {
     const project = await this.projectsService.create(input);
     response.location(`/projects/${project.id}`);
     return project;
+  }
+
+  // RN08: the draft is only an answer. Nothing is saved until the owner sends it.
+  @Post('drafts')
+  @HttpCode(HttpStatus.OK)
+  draft(
+    @Body({ schema: draftProjectSchema }) input: DraftProjectDto,
+  ): Promise<ProjectDraft> {
+    return this.projectDraftService.draft(input.notes);
   }
 
   @Post(':id/publish')

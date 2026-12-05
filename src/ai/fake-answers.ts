@@ -1,0 +1,10 @@
+// What the fake model (AI_MODEL=fake) answers, by the name of the schema the call asks for.
+export const fakeObjects: Record<string, unknown> = {
+  ProjectDraft: {
+    title: 'API de Tarefas',
+    summary: 'Uma API de lista de tarefas com login, feita para estudar.',
+    description:
+      'Uma API de lista de tarefas feita com NestJS e PostgreSQL. Cada usuário entra com login e vê só as suas tarefas.',
+    technologies: ['NestJS', 'PostgreSQL'],
+  },
+};

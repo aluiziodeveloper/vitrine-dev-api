@@ -3,13 +3,14 @@ import type { AiModuleOptions } from '@nestjs/ai';
 import { FakeModel } from '@nestjs/ai/testing';
 import type { ConfigService } from '@nestjs/config';
 import type { Env } from '../config/env.js';
+import { fakeObjects } from './fake-answers.js';
 
 export function createAiOptions(
   config: ConfigService<Env, true>,
 ): AiModuleOptions {
   const modelName = config.get('AI_MODEL', { infer: true });
   if (modelName === 'fake') {
-    return { models: { default: new FakeModel(() => 'ok') } };
+    return { models: { default: createFakeModel() } };
   }
 
   const ollama = createOpenAICompatible({
@@ -26,4 +27,13 @@ export function createAiOptions(
       providerOptions: { ollama: { reasoningEffort: 'none' } },
     },
   };
+}
+
+// A call that asks for an object gets the one in fake-answers.ts; any other, "ok".
+function createFakeModel(): FakeModel {
+  return new FakeModel((call) => {
+    const format = call.options.responseFormat;
+    const schemaName = format?.type === 'json' ? format.name : undefined;
+    return schemaName ? { object: fakeObjects[schemaName] } : 'ok';
+  });
 }

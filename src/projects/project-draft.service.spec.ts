@@ -47,7 +47,7 @@ describe('ProjectDraftService', () => {
     expect(model.lastCall?.options.responseFormat).toMatchObject({
       type: 'json',
       name: 'ProjectDraft',
-      schema: { required: ['title', 'summary', 'description', 'technologies'] },
+      schema: { required: ['title', 'description', 'summary', 'technologies'] },
     });
   });
 

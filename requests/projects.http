@@ -27,6 +27,15 @@ Authorization: Bearer {{signIn.response.body.accessToken}}
 GET {{baseUrl}}/projects/{{draftId}}
 Authorization: Bearer {{signIn.response.body.accessToken}}
 
+### Pede à IA um rascunho a partir das anotações (nada é gravado)
+POST {{baseUrl}}/projects/drafts
+Authorization: Bearer {{signIn.response.body.accessToken}}
+Content-Type: application/json
+
+{
+  "notes": "anotações do projeto: api de lista de tarefas que fiz pra estudar. nestjs + prisma + postgres. tem login com jwt, cada usuário vê só as suas tarefas. testes com vitest. subi no docker. falta fazer filtro por data."
+}
+
 ### Cria um projeto
 # @name createProject
 POST {{baseUrl}}/projects

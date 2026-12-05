@@ -110,6 +110,54 @@ describe('Projects (e2e)', () => {
     });
   });
 
+  describe('POST /projects/drafts', () => {
+    const notes =
+      'api de tarefas com nestjs e postgres. falta o filtro por data.';
+
+    it('answers a draft written by the model', async () => {
+      const response = await owner
+        .post('/projects/drafts')
+        .send({ notes })
+        .expect(200);
+
+      expect(response.body).toEqual({
+        title: 'API de Tarefas',
+        summary: expect.any(String),
+        description: expect.any(String),
+        technologies: ['NestJS', 'PostgreSQL'],
+      });
+    });
+
+    it('saves nothing (RN08)', async () => {
+      const prisma = app.get(PrismaService);
+      const before = await prisma.project.count();
+
+      await owner.post('/projects/drafts').send({ notes }).expect(200);
+
+      expect(await prisma.project.count()).toBe(before);
+    });
+
+    it('rejects notes that are too short', async () => {
+      await owner.post('/projects/drafts').send({ notes: 'api' }).expect(400);
+    });
+
+    it('is only for the owner', async () => {
+      await request(app.getHttpServer())
+        .post('/projects/drafts')
+        .send({ notes })
+        .expect(401);
+    });
+  });
+
+  it('saves the description the owner approved', async () => {
+    const response = await owner
+      .post('/projects')
+      .send({ title: 'Blog Pessoal', description: 'Um blog feito com NestJS.' })
+      .expect(201);
+
+    expect(response.body.description).toBe('Um blog feito com NestJS.');
+  });
+
   describe('GET /projects/:id', () => {
     it('rejects an id that is not a UUID', async () => {
       const response = await owner
