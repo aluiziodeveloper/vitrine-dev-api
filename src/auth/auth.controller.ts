@@ -13,9 +13,16 @@ import {
   Post,
   UnauthorizedException,
 } from '@nestjs/common';
+import { ApiOkResponse } from '@nestjs/swagger';
 import { Throttle } from '@nestjs/throttler';
+import { ApiError, ApiOwner } from '../common/api-docs.js';
 import { type PublicUser, UsersService } from '../users/users.service.js';
-import { type SignInDto, signInSchema } from './auth.schemas.js';
+import {
+  accessTokenSchema,
+  type SignInDto,
+  signInSchema,
+  userSchema,
+} from './auth.schemas.js';
 
 @Controller('auth')
 export class AuthController {
@@ -28,6 +35,9 @@ export class AuthController {
   @Throttle({ default: { limit: 5, ttl: 60_000 } })
   @Post('sign-in')
   @HttpCode(HttpStatus.OK)
+  @ApiOkResponse({ standardSchema: accessTokenSchema })
+  @ApiError(401, 'E-mail ou senha errados')
+  @ApiError(429, 'Mais de 5 tentativas no mesmo minuto')
   async signIn(
     @Body({ schema: signInSchema }) input: SignInDto,
   ): Promise<AccessTokenResult> {
@@ -42,6 +52,8 @@ export class AuthController {
   }
 
   @Get('me')
+  @ApiOwner()
+  @ApiOkResponse({ standardSchema: userSchema })
   me(@CurrentUser() user: PublicUser): PublicUser {
     return user;
   }

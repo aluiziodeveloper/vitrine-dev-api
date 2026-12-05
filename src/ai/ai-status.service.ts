@@ -1,13 +1,6 @@
 import { AiService } from '@nestjs/ai';
 import { Injectable } from '@nestjs/common';
-
-export interface AiStatus {
-  provider: string;
-  model: string;
-  answer: string;
-  outputTokens: number;
-  ms: number;
-}
+import type { AiStatus } from './ai-status.schemas.js';
 
 @Injectable()
 export class AiStatusService {

@@ -3,6 +3,7 @@ import { INestApplication } from '@nestjs/common';
 import request from 'supertest';
 import { App } from 'supertest/types.js';
 import { AppModule } from './../src/app.module.js';
+import { errorResponseSchema } from './../src/common/error-response.schemas.js';
 import { setupApp } from './../src/setup-app.js';
 
 describe('OpenAPI (e2e)', () => {
@@ -70,5 +71,37 @@ describe('OpenAPI (e2e)', () => {
     expect(Object.keys(response.body.components.schemas)).toEqual(
       expect.arrayContaining(['Project', 'Technology', 'ContactMessage']),
     );
+  });
+
+  it('asks for the token on every route of the owner', async () => {
+    const response = await request(app.getHttpServer())
+      .get('/docs-json')
+      .expect(200);
+
+    const open: string[] = [];
+    for (const [path, item] of Object.entries(response.body.paths)) {
+      for (const [method, operation] of Object.entries(
+        item as Record<string, { security?: unknown }>,
+      )) {
+        if (!operation.security) {
+          open.push(`${method.toUpperCase()} ${path}`);
+        }
+      }
+    }
+    expect(open.sort()).toEqual([
+      'GET /',
+      'GET /portfolio/projects',
+      'GET /portfolio/projects/{slug}',
+      'POST /auth/sign-in',
+      'POST /contact-messages',
+    ]);
+  });
+
+  it('answers an error with the documented body', async () => {
+    const response = await request(app.getHttpServer())
+      .get('/projects')
+      .expect(401);
+
+    expect(() => errorResponseSchema.parse(response.body)).not.toThrow();
   });
 });

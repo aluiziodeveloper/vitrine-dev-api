@@ -12,15 +12,7 @@ import { STATUS_CODES } from 'node:http';
 import { Prisma } from '../generated/prisma/client.js';
 import { toHttpException } from '../prisma/prisma-errors.js';
 import { aiErrorToHttpException } from '../ai/ai-errors.js';
-
-export interface ErrorResponse {
-  statusCode: number;
-  error: string;
-  message: string;
-  details?: string[];
-  path: string;
-  requestId?: string;
-}
+import type { ErrorResponse } from './error-response.schemas.js';
 
 @Catch()
 export class ErrorResponseFilter implements ExceptionFilter {

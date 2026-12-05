@@ -11,6 +11,7 @@ export function createOpenApiDocument(app: INestApplication): OpenAPIObject {
     .setTitle('Vitrine Dev API')
     .setDescription('A API do portfólio: projetos, tecnologias e contato.')
     .setVersion('1.0')
+    .addBearerAuth()
     .build();
   return SwaggerModule.createDocument(app, config);
 }

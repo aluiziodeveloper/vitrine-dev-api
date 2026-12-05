@@ -18,6 +18,7 @@ import { ApiCreatedResponse, ApiOkResponse } from '@nestjs/swagger';
 import type { Response } from 'express';
 import { z } from 'zod';
 import { AiAvailableGuard } from '../ai/ai-available.guard.js';
+import { ApiError, ApiOwner } from '../common/api-docs.js';
 import {
   type DraftProjectDto,
   draftProjectSchema,
@@ -42,6 +43,7 @@ import {
 } from './projects.service.js';
 
 @Controller('projects')
+@ApiOwner()
 export class ProjectsController {
   constructor(
     private readonly projectsService: ProjectsService,
@@ -58,6 +60,7 @@ export class ProjectsController {
 
   @Get(':id')
   @ApiOkResponse({ standardSchema: projectSchema })
+  @ApiError(404, 'Projeto não encontrado')
   findOne(
     @Param('id', ParseUUIDPipe) id: string,
   ): Promise<ProjectWithTechnologies> {
@@ -66,6 +69,7 @@ export class ProjectsController {
 
   @Post()
   @ApiCreatedResponse({ standardSchema: projectSchema })
+  @ApiError(400, 'O corpo não passou na validação')
   async create(
     @Body({ schema: createProjectSchema }) input: CreateProjectDto,
     @Res({ passthrough: true }) response: Response,
@@ -80,6 +84,9 @@ export class ProjectsController {
   @UseGuards(AiAvailableGuard)
   @HttpCode(HttpStatus.OK)
   @ApiOkResponse({ standardSchema: projectDraftSchema })
+  @ApiError(400, 'As anotações não passaram na validação')
+  @ApiError(502, 'A resposta do modelo veio fora do formato (RN10)')
+  @ApiError(503, 'O modelo está desligado, parado ou lento (RN09)')
   draft(
     @Body({ schema: draftProjectSchema }) input: DraftProjectDto,
   ): Promise<ProjectDraft> {
@@ -88,6 +95,7 @@ export class ProjectsController {
 
   @Post(':id/publish')
   @ApiOkResponse({ standardSchema: projectSchema })
+  @ApiError(422, 'Falta resumo ou tecnologia para publicar (RN03)')
   @HttpCode(HttpStatus.OK)
   publish(
     @Param('id', ParseUUIDPipe) id: string,
