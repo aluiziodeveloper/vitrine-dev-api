@@ -90,4 +90,41 @@ describe('Contact messages (e2e)', () => {
     expect(inbox.body.total).toBe(0);
     expect(archived.body.items[0].id).toBe(created.body.id);
   });
+
+  it('classifies the message with the model', async () => {
+    const created = await request(app.getHttpServer())
+      .post('/contact-messages')
+      .send(message)
+      .expect(201);
+
+    const saved = await owner
+      .get(`/contact-messages/${created.body.id}`)
+      .expect(200);
+
+    expect(saved.body).toMatchObject({
+      category: 'question',
+      aiSummary: 'Pergunta sobre um projeto do portfólio.',
+    });
+  });
+
+  it('filters the inbox by category', async () => {
+    await request(app.getHttpServer())
+      .post('/contact-messages')
+      .send(message)
+      .expect(201);
+
+    const questions = await owner
+      .get('/contact-messages?category=question')
+      .expect(200);
+    const unclassified = await owner
+      .get('/contact-messages?category=unclassified')
+      .expect(200);
+
+    expect(questions.body.total).toBe(1);
+    expect(unclassified.body.total).toBe(0);
+  });
+
+  it('rejects a category that does not exist', async () => {
+    await owner.get('/contact-messages?category=job').expect(400);
+  });
 });

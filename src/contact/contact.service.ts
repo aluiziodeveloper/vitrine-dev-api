@@ -2,6 +2,7 @@ import { Injectable, NotFoundException } from '@nestjs/common';
 import type { Page } from '../common/pagination.js';
 import type { ContactMessage, Prisma } from '../generated/prisma/client.js';
 import { PrismaService } from '../prisma/prisma.service.js';
+import { ContactTriageService } from './contact-triage.service.js';
 import type {
   CreateContactMessageDto,
   ListContactMessagesQuery,
@@ -9,18 +10,33 @@ import type {
 
 @Injectable()
 export class ContactService {
-  constructor(private readonly prisma: PrismaService) {}
+  constructor(
+    private readonly prisma: PrismaService,
+    private readonly triage: ContactTriageService,
+  ) {}
 
-  create(input: CreateContactMessageDto): Promise<ContactMessage> {
-    return this.prisma.contactMessage.create({ data: input });
+  // The visitor waits for the model before getting the answer.
+  async create(input: CreateContactMessageDto): Promise<ContactMessage> {
+    const message = await this.prisma.contactMessage.create({ data: input });
+    const triage = await this.triage.classify(message.message);
+    if (!triage) {
+      return message;
+    }
+    return this.prisma.contactMessage.update({
+      where: { id: message.id },
+      data: { category: triage.category, aiSummary: triage.summary },
+    });
   }
 
   async findAll(
     query: ListContactMessagesQuery,
   ): Promise<Page<ContactMessage>> {
-    const { page, pageSize, archived } = query;
+    const { page, pageSize, archived, category } = query;
     const where: Prisma.ContactMessageWhereInput = {
       archivedAt: archived ? { not: null } : null,
+      ...(category && {
+        category: category === 'unclassified' ? null : category,
+      }),
     };
     const [items, total] = await Promise.all([
       this.prisma.contactMessage.findMany({
