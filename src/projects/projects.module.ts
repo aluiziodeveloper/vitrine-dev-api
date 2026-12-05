@@ -3,10 +3,11 @@ import { PrismaModule } from '../prisma/prisma.module.js';
 import { ProjectsController } from './projects.controller.js';
 import { ProjectsService } from './projects.service.js';
 import { PortfolioController } from './portfolio.controller.js';
+import { ProjectDraftService } from './project-draft.service.js';
 
 @Module({
   imports: [PrismaModule],
   controllers: [ProjectsController, PortfolioController],
-  providers: [ProjectsService],
+  providers: [ProjectsService, ProjectDraftService],
 })
 export class ProjectsModule {}

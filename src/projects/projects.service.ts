@@ -97,6 +97,7 @@ export class ProjectsService {
         ),
         title: input.title,
         summary: input.summary,
+        description: input.description,
       },
       include: withTechnologies,
     });
