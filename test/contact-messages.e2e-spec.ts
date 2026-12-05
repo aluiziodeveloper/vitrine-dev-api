@@ -1,11 +1,10 @@
-import { Test, TestingModule } from '@nestjs/testing';
 import { INestApplication } from '@nestjs/common';
 import request from 'supertest';
 import { App } from 'supertest/types.js';
-import { AppModule } from './../src/app.module.js';
 import { contactMessageSchema } from './../src/contact/contact-message.schemas.js';
 import { PrismaService } from './../src/prisma/prisma.service.js';
 import { type OwnerRequests, signInAsOwner } from './owner.js';
+import { createE2eApp } from './e2e-app.js';
 
 const message = {
   name: 'Ana Souza',
@@ -18,12 +17,7 @@ describe('Contact messages (e2e)', () => {
   let owner: OwnerRequests;
 
   beforeEach(async () => {
-    const moduleFixture: TestingModule = await Test.createTestingModule({
-      imports: [AppModule],
-    }).compile();
-
-    app = moduleFixture.createNestApplication();
-    await app.init();
+    app = await createE2eApp();
     owner = await signInAsOwner(app);
 
     await app.get(PrismaService).contactMessage.deleteMany();
