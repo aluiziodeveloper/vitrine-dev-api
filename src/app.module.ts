@@ -5,8 +5,7 @@ import {
   StandardSchemaValidationPipe,
 } from '@nestjs/common';
 import { AiModule } from '@nestjs/ai';
-import { FakeModel } from '@nestjs/ai/testing';
-import { ConfigModule } from '@nestjs/config';
+import { ConfigModule, ConfigService } from '@nestjs/config';
 import { APP_FILTER, APP_GUARD, APP_INTERCEPTOR, APP_PIPE } from '@nestjs/core';
 import { ThrottlerGuard, ThrottlerModule } from '@nestjs/throttler';
 import { AppController } from './app.controller.js';
@@ -21,6 +20,7 @@ import { RequestIdMiddleware } from './common/request-id.middleware.js';
 import { UsersModule } from './users/users.module.js';
 import { AuthModule } from './auth/auth.module.js';
 import { AiStatusModule } from './ai/ai-status.module.js';
+import { createAiOptions } from './ai/ai-options.js';
 
 @Module({
   imports: [
@@ -29,10 +29,10 @@ import { AiStatusModule } from './ai/ai-status.module.js';
       throttlers: [{ ttl: 60_000, limit: 100 }],
       errorMessage: 'Too many requests, try again later',
     }),
-    // For now, a fake model that answers every call with "ok".
-    AiModule.forRoot({
+    AiModule.forRootAsync({
       isGlobal: true,
-      models: { default: new FakeModel(() => 'ok') },
+      inject: [ConfigService],
+      useFactory: createAiOptions,
     }),
     ProjectsModule,
     TechnologiesModule,

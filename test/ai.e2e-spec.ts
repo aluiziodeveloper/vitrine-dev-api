@@ -30,6 +30,7 @@ describe('AI (e2e)', () => {
       provider: 'fake',
       model: 'fake-model',
       answer: 'ok',
+      outputTokens: 10,
       ms: expect.any(Number),
     });
   });
