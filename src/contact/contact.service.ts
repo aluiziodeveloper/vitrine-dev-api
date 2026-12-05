@@ -1,8 +1,12 @@
 import { Injectable, NotFoundException } from '@nestjs/common';
+import { EventEmitter2 } from '@nestjs/event-emitter';
 import type { Page } from '../common/pagination.js';
 import type { ContactMessage, Prisma } from '../generated/prisma/client.js';
 import { PrismaService } from '../prisma/prisma.service.js';
-import { ContactTriageService } from './contact-triage.service.js';
+import {
+  CONTACT_MESSAGE_CREATED,
+  ContactMessageCreatedEvent,
+} from './contact-message-created.event.js';
 import type {
   CreateContactMessageDto,
   ListContactMessagesQuery,
@@ -12,20 +16,17 @@ import type {
 export class ContactService {
   constructor(
     private readonly prisma: PrismaService,
-    private readonly triage: ContactTriageService,
+    private readonly events: EventEmitter2,
   ) {}
 
-  // The visitor waits for the model before getting the answer.
+  // The triage runs in the background (ContactTriageListener).
   async create(input: CreateContactMessageDto): Promise<ContactMessage> {
     const message = await this.prisma.contactMessage.create({ data: input });
-    const triage = await this.triage.classify(message.message);
-    if (!triage) {
-      return message;
-    }
-    return this.prisma.contactMessage.update({
-      where: { id: message.id },
-      data: { category: triage.category, aiSummary: triage.summary },
-    });
+    this.events.emit(
+      CONTACT_MESSAGE_CREATED,
+      new ContactMessageCreatedEvent(message.id, message.message),
+    );
+    return message;
   }
 
   async findAll(

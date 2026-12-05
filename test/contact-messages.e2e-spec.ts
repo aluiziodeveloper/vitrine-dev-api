@@ -91,19 +91,28 @@ describe('Contact messages (e2e)', () => {
     expect(archived.body.items[0].id).toBe(created.body.id);
   });
 
-  it('classifies the message with the model', async () => {
+  it('answers the visitor before the triage', async () => {
+    const response = await request(app.getHttpServer())
+      .post('/contact-messages')
+      .send(message)
+      .expect(201);
+
+    expect(response.body).toMatchObject({ category: null, aiSummary: null });
+  });
+
+  it('classifies the message in the background', async () => {
     const created = await request(app.getHttpServer())
       .post('/contact-messages')
       .send(message)
       .expect(201);
 
-    const saved = await owner
-      .get(`/contact-messages/${created.body.id}`)
-      .expect(200);
-
-    expect(saved.body).toMatchObject({
-      category: 'question',
-      aiSummary: 'Pergunta sobre um projeto do portfólio.',
+    // The triage finishes after the answer: wait for it.
+    await vi.waitFor(async () => {
+      const saved = await owner.get(`/contact-messages/${created.body.id}`);
+      expect(saved.body).toMatchObject({
+        category: 'question',
+        aiSummary: 'Pergunta sobre um projeto do portfólio.',
+      });
     });
   });
 
@@ -113,14 +122,14 @@ describe('Contact messages (e2e)', () => {
       .send(message)
       .expect(201);
 
-    const questions = await owner
-      .get('/contact-messages?category=question')
-      .expect(200);
+    await vi.waitFor(async () => {
+      const questions = await owner.get('/contact-messages?category=question');
+      expect(questions.body.total).toBe(1);
+    });
     const unclassified = await owner
       .get('/contact-messages?category=unclassified')
       .expect(200);
 
-    expect(questions.body.total).toBe(1);
     expect(unclassified.body.total).toBe(0);
   });
 
