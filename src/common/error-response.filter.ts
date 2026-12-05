@@ -1,3 +1,4 @@
+import { AiError } from '@nestjs/ai';
 import {
   type ArgumentsHost,
   Catch,
@@ -10,6 +11,7 @@ import type { Request, Response } from 'express';
 import { STATUS_CODES } from 'node:http';
 import { Prisma } from '../generated/prisma/client.js';
 import { toHttpException } from '../prisma/prisma-errors.js';
+import { aiErrorToHttpException } from '../ai/ai-errors.js';
 
 export interface ErrorResponse {
   statusCode: number;
@@ -52,6 +54,13 @@ export class ErrorResponseFilter implements ExceptionFilter {
     if (exception instanceof Prisma.PrismaClientKnownRequestError) {
       const translated = toHttpException(exception);
       if (translated) {
+        return translated;
+      }
+    }
+    if (exception instanceof AiError) {
+      const translated = aiErrorToHttpException(exception);
+      if (translated) {
+        this.logger.warn(`id=${requestId} ${exception.message}`);
         return translated;
       }
     }

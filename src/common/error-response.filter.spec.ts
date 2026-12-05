@@ -1,3 +1,4 @@
+import { AiOutputError } from '@nestjs/ai';
 import {
   type ArgumentsHost,
   BadRequestException,
@@ -68,6 +69,19 @@ describe('ErrorResponseFilter', () => {
     filter.catch(error, host);
 
     expect(response.status).toHaveBeenCalledWith(409);
+  });
+
+  it('answers 502 to an AI answer outside the schema, and logs it', () => {
+    const { host, response } = fakeHost('/projects/drafts');
+    const log = vi.spyOn(Logger.prototype, 'warn').mockImplementation(() => {});
+
+    filter.catch(
+      new AiOutputError('does not match the schema', '{"projeto":"API"}'),
+      host,
+    );
+
+    expect(response.status).toHaveBeenCalledWith(502);
+    expect(log).toHaveBeenCalledWith('id=pedido-123 does not match the schema');
   });
 
   it('hides an unexpected error behind a 500, and logs it', () => {

@@ -1,5 +1,5 @@
-import { AiModule } from '@nestjs/ai';
-import { FakeModel } from '@nestjs/ai/testing';
+import { AiModule, AiOutputError } from '@nestjs/ai';
+import { type FakeAnswer, FakeModel } from '@nestjs/ai/testing';
 import { Test, TestingModule } from '@nestjs/testing';
 import type { ProjectDraft } from './project-draft.schemas.js';
 import { ProjectDraftService } from './project-draft.service.js';
@@ -16,9 +16,11 @@ const draft: ProjectDraft = {
 describe('ProjectDraftService', () => {
   let service: ProjectDraftService;
   let model: FakeModel;
+  let answer: FakeAnswer;
 
   beforeEach(async () => {
-    model = new FakeModel([{ object: draft }]);
+    answer = { object: draft };
+    model = new FakeModel(() => answer);
     const module: TestingModule = await Test.createTestingModule({
       imports: [AiModule.forRoot({ models: { default: model } })],
       providers: [ProjectDraftService],
@@ -53,5 +55,11 @@ describe('ProjectDraftService', () => {
 
   it('returns the draft the model wrote', async () => {
     await expect(service.draft(notes)).resolves.toEqual(draft);
+  });
+
+  it('throws away an answer outside the schema (RN10)', async () => {
+    answer = { object: { projeto: 'API de Tarefas' } };
+
+    await expect(service.draft(notes)).rejects.toThrow(AiOutputError);
   });
 });
