@@ -10,6 +10,7 @@ Os termos do projeto em português, como aparecem nas conversas e na documentaç
 | Portfólio           | `portfolio`       | A parte pública da Vitrine: os projetos publicados, como o visitante os vê                                                                           |
 | Rota pública        | `@Public()`       | Rota que o visitante usa sem login: o portfólio, o envio de mensagem de contato e o próprio login                                                    |
 | Token de acesso     | `accessToken`     | O que o login devolve ao dono: um JWT que vale 15 minutos e vai no cabeçalho `Authorization: Bearer`                                                 |
+| Documentação da API | `/docs`           | A página que descreve as rotas, os corpos, as respostas e os erros, gerada do código; o JSON fica em `/docs-json`                                    |
 | Projeto             | `Project`         | Um trabalho do dono, com título, resumo, descrição e tecnologias                                                                                     |
 | Título              | `title`           | O nome do projeto, como aparece no portfólio; de 1 a 100 caracteres                                                                                  |
 | Resumo              | `summary`         | Uma frase sobre o projeto, de até 280 caracteres; pode faltar enquanto ele é rascunho                                                                |
