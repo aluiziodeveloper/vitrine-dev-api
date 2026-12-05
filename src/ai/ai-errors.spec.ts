@@ -1,5 +1,8 @@
-import { AiConfigurationError, AiOutputError } from '@nestjs/ai';
-import { BadGatewayException } from '@nestjs/common';
+import { AiConfigurationError, AiModelError, AiOutputError } from '@nestjs/ai';
+import {
+  BadGatewayException,
+  ServiceUnavailableException,
+} from '@nestjs/common';
 import { aiErrorToHttpException } from './ai-errors.js';
 
 describe('aiErrorToHttpException', () => {
@@ -11,6 +14,15 @@ describe('aiErrorToHttpException', () => {
     expect(http).toBeInstanceOf(BadGatewayException);
     expect(http?.message).toBe(
       'The AI answer did not match the expected format; try again',
+    );
+  });
+
+  it('turns a model that failed every attempt into 503 (RN09)', () => {
+    const http = aiErrorToHttpException(new AiModelError([]));
+
+    expect(http).toBeInstanceOf(ServiceUnavailableException);
+    expect(http?.message).toBe(
+      'The AI model is not available right now; try again later',
     );
   });
 

@@ -9,7 +9,8 @@ export function createAiOptions(
   config: ConfigService<Env, true>,
 ): AiModuleOptions {
   const modelName = config.get('AI_MODEL', { infer: true });
-  if (modelName === 'fake') {
+  // With "off", AiAvailableGuard answers 503 before any call reaches the model.
+  if (modelName === 'fake' || modelName === 'off') {
     return { models: { default: createFakeModel() } };
   }
 
@@ -23,6 +24,9 @@ export function createAiOptions(
     models: { default: ollama(modelName) },
     defaults: {
       temperature: 0.2,
+      // RN09: give up on a slow model, and try only once more.
+      timeout: `${config.get('AI_TIMEOUT_SECONDS', { infer: true })}s`,
+      retry: { attempts: 2 },
       // Without this, qwen3 "thinks" before answering: slower, and sometimes it loops.
       providerOptions: { ollama: { reasoningEffort: 'none' } },
     },
