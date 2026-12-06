@@ -10,6 +10,8 @@ export const envSchema = z.object({
   AI_MODEL: z.string().trim().min(1).default('fake'),
   AI_TIMEOUT_SECONDS: z.coerce.number().int().positive().default(60),
   OLLAMA_URL: z.url().default('http://localhost:11434/v1'),
+  // How many proxies stand in front of the API (1 on Render). 0: none, as on your machine.
+  TRUST_PROXY: z.coerce.number().int().min(0).default(0),
 });
 
 export type Env = z.infer<typeof envSchema>;
