@@ -65,3 +65,19 @@ jobs:
 
       - name: Build the Docker image
         run: docker build -t vitrine-api .
+
+      # The image applies the migrations on start (Render's free plan has no
+      # pre-deploy): it must come up on an empty database and answer ready.
+      - name: Smoke test the image
+        run: |
+          docker run -d --name api --network host \
+            -e DATABASE_URL=postgresql://vitrine:vitrine@localhost:5432/vitrine_smoke \
+            -e JWT_SECRET -e CORS_ORIGIN vitrine-api
+          for attempt in $(seq 1 30); do
+            if curl -sf localhost:3000/health/ready; then
+              exit 0
+            fi
+            sleep 1
+          done
+          docker logs api
+          exit 1
