@@ -19,7 +19,8 @@ export default defineConfig({
     fileParallelism: false,
     // Brings the test database up to date before the first file.
     globalSetup: './test/global-setup.ts',
-    // The tests never depend on a real model, whatever the .env says.
-    env: { AI_MODEL: 'fake', DATABASE_URL: testDatabaseUrl },
+    // The tests never depend on a real model, whatever the .env says, and
+    // run behind one proxy, as on Render.
+    env: { AI_MODEL: 'fake', DATABASE_URL: testDatabaseUrl, TRUST_PROXY: '1' },
   },
 });
