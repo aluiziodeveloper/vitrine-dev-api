@@ -1,0 +1,11 @@
+# Coleção de requisições da Vitrine Dev.
+# No VS Code, com a extensão REST Client, clique em "Send Request"
+# acima de cada pedido. Rode a API antes: npm run start:dev
+
+@baseUrl = http://localhost:3000
+
+### O processo responde (liveness)
+GET {{baseUrl}}/health
+
+### O banco responde (readiness); com o banco parado, 503
+GET {{baseUrl}}/health/ready
