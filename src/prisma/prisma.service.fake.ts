@@ -344,5 +344,21 @@ export class FakePrismaService {
       );
       return this.withoutHash(user, args.omit);
     },
+
+    upsert: async (args: {
+      where: { email: string };
+      update: { passwordHash: string };
+      create: { email: string; passwordHash: string };
+      omit?: { passwordHash: true };
+    }) => {
+      const found = this.users.find(
+        (item) => item.email.toLowerCase() === args.where.email.toLowerCase(),
+      );
+      if (!found) {
+        return this.user.create({ data: args.create, omit: args.omit });
+      }
+      Object.assign(found, args.update);
+      return this.withoutHash(found, args.omit);
+    },
   };
 }
