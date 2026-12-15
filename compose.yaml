@@ -2,7 +2,8 @@ name: vitrine-dev-api
 
 services:
   db:
-    image: postgres:18.7-alpine
+    # PostgreSQL 18 with the pgvector extension (module 12); citext comes with it too.
+    image: pgvector/pgvector:1.0.0-pg18
     environment:
       POSTGRES_USER: vitrine
       POSTGRES_PASSWORD: vitrine
