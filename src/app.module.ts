@@ -5,8 +5,11 @@ import {
   StandardSchemaValidationPipe,
 } from '@nestjs/common';
 import { AiModule } from '@nestjs/ai';
+import { Public } from '@nestjs/authentication';
 import { ConfigModule, ConfigService } from '@nestjs/config';
 import { EventEmitterModule } from '@nestjs/event-emitter';
+import { McpModule } from '@nestjs/mcp';
+import { ApiExcludeController } from '@nestjs/swagger';
 import { APP_FILTER, APP_GUARD, APP_INTERCEPTOR, APP_PIPE } from '@nestjs/core';
 import { ThrottlerModule } from '@nestjs/throttler';
 import { AppController } from './app.controller.js';
@@ -47,6 +50,16 @@ import { HttpThrottlerGuard } from './common/http-throttler.guard.js';
     AiStatusModule,
     AssistantModule,
     JobMatchModule,
+    // The portfolio tools for MCP clients, at POST /mcp and over stdio.
+    // Public: the tools read only what the public routes already show.
+    McpModule.forRoot({
+      name: 'vitrine-dev',
+      version: '1.0.0',
+      instructions:
+        'Read-only tools over the published projects of a developer portfolio.',
+      // Out of the OpenAPI document: the endpoint speaks MCP, not REST.
+      decorators: [Public(), ApiExcludeController()],
+    }),
   ],
   controllers: [AppController],
   providers: [
