@@ -85,6 +85,17 @@ export class FakePrismaService {
     return 1;
   };
 
+  // What a SELECT written by hand answers: the test sets the rows.
+  rawRows: unknown[] = [];
+
+  $queryRaw = async <T>(
+    strings: TemplateStringsArray,
+    ...values: unknown[]
+  ): Promise<T> => {
+    this.rawQueries.push({ sql: strings.join('?'), values });
+    return this.rawRows as T;
+  };
+
   $transaction = async <T>(fn: (tx: this) => Promise<T>): Promise<T> =>
     fn(this);
 
