@@ -10,6 +10,8 @@ export const envSchema = z.object({
   AI_MODEL: z.string().trim().min(1).default('fake'),
   // The model that turns text into vectors (module 12). With AI_MODEL fake or off, a fake one.
   AI_EMBEDDING_MODEL: z.string().trim().min(1).default('embeddinggemma'),
+  // The model of the portfolio assistant (module 12): a 4B one, which does not make things up.
+  AI_ASSISTANT_MODEL: z.string().trim().min(1).default('qwen3:4b-instruct'),
   AI_TIMEOUT_SECONDS: z.coerce.number().int().positive().default(60),
   OLLAMA_URL: z.url().default('http://localhost:11434/v1'),
 });

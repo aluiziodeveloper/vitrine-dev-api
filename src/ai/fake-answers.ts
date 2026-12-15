@@ -7,6 +7,11 @@ export const fakeObjects: Record<string, unknown> = {
       'Uma API de lista de tarefas feita com NestJS e PostgreSQL. Cada usuário entra com login e vê só as suas tarefas.',
     technologies: ['NestJS', 'PostgreSQL'],
   },
+  AssistantAnswer: {
+    answerable: true,
+    answer: 'Sim: a API de Tarefas é uma API REST com testes.',
+    citedSlugs: ['api-de-tarefas'],
+  },
   ContactTriage: {
     category: 'question',
     summary: 'Pergunta sobre um projeto do portfólio.',

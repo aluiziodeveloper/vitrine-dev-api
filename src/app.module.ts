@@ -21,6 +21,7 @@ import { RequestIdMiddleware } from './common/request-id.middleware.js';
 import { UsersModule } from './users/users.module.js';
 import { AuthModule } from './auth/auth.module.js';
 import { AiStatusModule } from './ai/ai-status.module.js';
+import { AssistantModule } from './assistant/assistant.module.js';
 import { createAiOptions } from './ai/ai-options.js';
 
 @Module({
@@ -42,6 +43,7 @@ import { createAiOptions } from './ai/ai-options.js';
     UsersModule,
     AuthModule,
     AiStatusModule,
+    AssistantModule,
   ],
   controllers: [AppController],
   providers: [

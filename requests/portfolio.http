@@ -29,3 +29,15 @@ GET {{baseUrl}}/portfolio/search?q=app de celular&limit=2
 
 ### Busca sem texto (400)
 GET {{baseUrl}}/portfolio/search?q=
+
+### Pergunta ao assistente do portfólio: a resposta cita os projetos usados (RN13)
+POST {{baseUrl}}/portfolio/questions
+Content-Type: application/json
+
+{ "question": "Você já fez algum aplicativo para celular?" }
+
+### Pergunta que o portfólio não responde: o assistente diz que não encontrou
+POST {{baseUrl}}/portfolio/questions
+Content-Type: application/json
+
+{ "question": "Você tem experiência com Kubernetes?" }
