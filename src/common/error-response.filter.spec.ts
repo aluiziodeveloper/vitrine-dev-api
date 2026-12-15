@@ -8,13 +8,14 @@ import {
 import { Prisma } from '../generated/prisma/client.js';
 import { ErrorResponseFilter } from './error-response.filter.js';
 
-function fakeHost(url: string) {
+function fakeHost(url: string, type = 'http') {
   const response = {
     status: vi.fn().mockReturnThis(),
     json: vi.fn(),
     locals: { requestId: 'pedido-123' },
   };
   const host = {
+    getType: () => type,
     switchToHttp: () => ({
       getResponse: () => response,
       getRequest: () => ({ url }),
@@ -82,6 +83,14 @@ describe('ErrorResponseFilter', () => {
 
     expect(response.status).toHaveBeenCalledWith(502);
     expect(log).toHaveBeenCalledWith('id=pedido-123 does not match the schema');
+  });
+
+  it('gives the error back to an agent function, which has no response', () => {
+    const { host, response } = fakeHost('', 'ai');
+    const error = new NotFoundException('Project not found');
+
+    expect(() => filter.catch(error, host)).toThrow(error);
+    expect(response.json).not.toHaveBeenCalled();
   });
 
   it('hides an unexpected error behind a 500, and logs it', () => {

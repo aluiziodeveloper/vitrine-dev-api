@@ -13,6 +13,10 @@ export class ResponseTimeInterceptor implements NestInterceptor {
   private readonly logger = new Logger('HTTP');
 
   intercept(context: ExecutionContext, next: CallHandler): Observable<unknown> {
+    // Only HTTP has a response to time: an agent function (type 'ai') goes through.
+    if (context.getType<string>() !== 'http') {
+      return next.handle();
+    }
     const start = performance.now();
     const http = context.switchToHttp();
     const request = http.getRequest<Request>();

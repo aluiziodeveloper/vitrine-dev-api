@@ -8,12 +8,13 @@ import {
 import { lastValueFrom, of, throwError } from 'rxjs';
 import { ResponseTimeInterceptor } from './response-time.interceptor.js';
 
-function fakeContext(url: string) {
+function fakeContext(url: string, type = 'http') {
   const response = Object.assign(new EventEmitter(), {
     statusCode: 200,
     locals: { requestId: 'pedido-123' },
   });
   const context = {
+    getType: () => type,
     switchToHttp: () => ({
       getRequest: () => ({ method: 'GET', originalUrl: url }),
       getResponse: () => response,
@@ -34,6 +35,16 @@ describe('ResponseTimeInterceptor', () => {
 
   afterEach(() => {
     vi.restoreAllMocks();
+  });
+
+  it('lets an agent function through, with nothing to log', async () => {
+    const { context } = fakeContext('', 'ai');
+    const next: CallHandler = { handle: () => of([{ slug: 'api' }]) };
+
+    const result = await lastValueFrom(interceptor.intercept(context, next));
+
+    expect(result).toEqual([{ slug: 'api' }]);
+    expect(log).not.toHaveBeenCalled();
   });
 
   it('logs the request, the status, the time and the handler', async () => {

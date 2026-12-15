@@ -19,6 +19,11 @@ export class ErrorResponseFilter implements ExceptionFilter {
   private readonly logger = new Logger(ErrorResponseFilter.name);
 
   catch(exception: unknown, host: ArgumentsHost) {
+    // An agent function (context type 'ai') has no response to write to:
+    // the error goes back to @nestjs/ai, which tells the model.
+    if (host.getType<string>() !== 'http') {
+      throw exception;
+    }
     const context = host.switchToHttp();
     const request = context.getRequest<Request>();
     const response = context.getResponse<Response>();
