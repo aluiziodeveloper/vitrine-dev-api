@@ -41,3 +41,9 @@ POST {{baseUrl}}/portfolio/questions
 Content-Type: application/json
 
 { "question": "Você tem experiência com Kubernetes?" }
+
+### Aderência de uma vaga ao portfólio: o código acha a evidência e calcula a nota (RN14)
+POST {{baseUrl}}/portfolio/job-match
+Content-Type: application/json
+
+{ "description": "Vaga: Desenvolvedor(a) Back-end Júnior. Requisitos: Node.js com TypeScript, NestJS, PostgreSQL, filas (RabbitMQ ou Kafka), Docker. Desejável: testes automatizados. Diferencial: Kubernetes." }

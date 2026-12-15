@@ -87,6 +87,7 @@ describe('OpenAPI (e2e)', () => {
       'GET /portfolio/search',
       'POST /auth/sign-in',
       'POST /contact-messages',
+      'POST /portfolio/job-match',
       'POST /portfolio/questions',
     ]);
   });
