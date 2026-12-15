@@ -8,7 +8,7 @@ import type {
 
 interface ProjectWhere {
   published?: boolean;
-  slug?: { startsWith: string };
+  slug?: { startsWith: string } | { in: string[] };
   technologies?: { some: { name: string } };
   featuredAt?: { not: null };
 }
@@ -58,7 +58,10 @@ export class FakePrismaService {
     return this.projects.filter(
       (project) =>
         (published === undefined || project.published === published) &&
-        (slug === undefined || project.slug.startsWith(slug.startsWith)) &&
+        (slug === undefined ||
+          ('in' in slug
+            ? slug.in.includes(project.slug)
+            : project.slug.startsWith(slug.startsWith))) &&
         (featuredAt === undefined || project.featuredAt !== null) &&
         (technologies === undefined ||
           this.technologies.some(

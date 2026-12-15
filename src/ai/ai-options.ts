@@ -12,8 +12,9 @@ export function createAiOptions(
   const modelName = config.get('AI_MODEL', { infer: true });
   // With "off", AiAvailableGuard answers 503 before any call reaches the model.
   if (modelName === 'fake' || modelName === 'off') {
+    const fake = createFakeModel();
     return {
-      models: { default: createFakeModel() },
+      models: { default: fake, assistant: fake },
       embeddingModels: { default: createFakeEmbeddingModel() },
     };
   }
@@ -27,7 +28,11 @@ export function createAiOptions(
   const timeout =
     `${config.get('AI_TIMEOUT_SECONDS', { infer: true })}s` as const;
   return {
-    models: { default: ollama(modelName) },
+    models: {
+      default: ollama(modelName),
+      // Module 12: the assistant asks for this one by name (model: 'assistant').
+      assistant: ollama(config.get('AI_ASSISTANT_MODEL', { infer: true })),
+    },
     // Module 12: the text becomes a vector through Ollama's /v1/embeddings.
     embeddingModels: {
       default: ollama.embeddingModel(

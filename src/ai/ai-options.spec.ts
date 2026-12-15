@@ -8,6 +8,7 @@ function configWith(aiModel: string) {
   const values: Partial<Env> = {
     AI_MODEL: aiModel,
     AI_EMBEDDING_MODEL: 'embeddinggemma',
+    AI_ASSISTANT_MODEL: 'qwen3:4b-instruct',
     AI_TIMEOUT_SECONDS: 45,
     OLLAMA_URL: 'http://localhost:11434/v1',
   };
@@ -68,6 +69,20 @@ describe('createAiOptions', () => {
 
     expect(model.provider).toBe('ollama.embedding');
     expect(model.modelId).toBe('embeddinggemma');
+  });
+
+  it('names the assistant model apart, from AI_ASSISTANT_MODEL', () => {
+    const { models } = createAiOptions(configWith('qwen3:1.7b'));
+    const assistant = models?.assistant as Exclude<LanguageModel, string>;
+
+    expect(assistant.modelId).toBe('qwen3:4b-instruct');
+    expect(defaultModel('qwen3:1.7b').modelId).toBe('qwen3:1.7b');
+  });
+
+  it('uses the fake model for the assistant too with "fake"', () => {
+    expect(
+      createAiOptions(configWith('fake')).models?.assistant,
+    ).toBeInstanceOf(FakeModel);
   });
 
   it('gives the embeddings the same timeout and retry (RN09)', () => {
