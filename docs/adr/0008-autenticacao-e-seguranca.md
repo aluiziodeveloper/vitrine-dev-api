@@ -26,7 +26,7 @@ Até o módulo 07, qualquer pessoa que achasse o endereço da API criava, altera
 
 - O 401 do guard de autenticação e o 429 do limite não aparecem no log `[HTTP]`: os guards rodam antes do interceptor. A resposta leva o `requestId`, mas o dono não acha a linha dele no log.
 - O token não pode ser cancelado: um token vazado vale até expirar, por no máximo 15 minutos. Também não há logout no servidor.
-- Os contadores do limite ficam na memória: zeram quando a API reinicia e não se somam entre duas instâncias. Atrás de um proxy, o IP que conta é o do proxy, até a API confiar nele (módulo 12).
+- Os contadores do limite ficam na memória: zeram quando a API reinicia e não se somam entre duas instâncias. Atrás de um proxy, o IP que conta é o do proxy, até a API confiar nele (módulo 14).
 - O limite vale para quem desenvolve: rodar a coleção `requests/` duas vezes no mesmo minuto dá 429 no login.
 - O CORS não protege a API. Ele só diz ao navegador quais sites podem ler as respostas: o pedido chega e é atendido do mesmo jeito, e o `curl` ou outro servidor leem tudo. Quem protege as rotas do dono é o guard.
 - Os outros testes de ponta a ponta não chamam o `setupApp`; só o `security.e2e-spec.ts` confere o CORS e os cabeçalhos.
