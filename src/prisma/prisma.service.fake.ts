@@ -74,6 +74,17 @@ export class FakePrismaService {
     );
   }
 
+  // The SQL the code ran by hand (pgvector), with its values, for the tests to read.
+  rawQueries: { sql: string; values: unknown[] }[] = [];
+
+  $executeRaw = async (
+    strings: TemplateStringsArray,
+    ...values: unknown[]
+  ): Promise<number> => {
+    this.rawQueries.push({ sql: strings.join('?'), values });
+    return 1;
+  };
+
   $transaction = async <T>(fn: (tx: this) => Promise<T>): Promise<T> =>
     fn(this);
 

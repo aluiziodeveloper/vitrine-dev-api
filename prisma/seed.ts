@@ -2,12 +2,11 @@ import 'dotenv/config';
 import { PasswordHasher } from '@nestjs/authentication';
 import { PrismaPg } from '@prisma/adapter-pg';
 import { PrismaClient } from '../src/generated/prisma/client.js';
+import { portfolioProjects } from './seed-portfolio.js';
 
 const prisma = new PrismaClient({
   adapter: new PrismaPg({ connectionString: process.env.DATABASE_URL }),
 });
-
-const technologies = ['NestJS', 'PostgreSQL'];
 
 const projects = [
   {
@@ -24,7 +23,10 @@ const projects = [
     title: 'Vitrine Dev',
     technologies: [],
   },
+  ...portfolioProjects,
 ];
+
+const technologies = [...new Set(projects.flatMap((p) => p.technologies))];
 
 for (const name of technologies) {
   await prisma.technology.upsert({
@@ -37,7 +39,7 @@ for (const name of technologies) {
 for (const { technologies, ...project } of projects) {
   const connect = technologies.map((name) => ({ name }));
   await prisma.project.upsert({
-    where: { id: project.id },
+    where: { slug: project.slug },
     update: { technologies: { connect } },
     create: { ...project, technologies: { connect } },
   });

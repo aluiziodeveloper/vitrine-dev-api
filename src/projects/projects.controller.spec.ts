@@ -1,12 +1,15 @@
 import { AiModule } from '@nestjs/ai';
 import { FakeModel } from '@nestjs/ai/testing';
 import { ConfigService } from '@nestjs/config';
+import { EventEmitter2 } from '@nestjs/event-emitter';
 import { Test, TestingModule } from '@nestjs/testing';
 import { PrismaService } from '../prisma/prisma.service.js';
 import { FakePrismaService } from '../prisma/prisma.service.fake.js';
 import { ProjectsController } from './projects.controller.js';
 import { ProjectsService } from './projects.service.js';
 import { ProjectDraftService } from './project-draft.service.js';
+import { EmbeddingsService } from '../search/embeddings.service.js';
+import { ProjectIndexer } from '../search/project-indexer.service.js';
 
 describe('ProjectsController', () => {
   let controller: ProjectsController;
@@ -18,6 +21,9 @@ describe('ProjectsController', () => {
       providers: [
         ProjectsService,
         ProjectDraftService,
+        ProjectIndexer,
+        EmbeddingsService,
+        EventEmitter2,
         ConfigService,
         { provide: PrismaService, useValue: new FakePrismaService() },
       ],

@@ -69,3 +69,13 @@ export const projectSchema = z
     technologies: z.array(technologySchema),
   })
   .meta({ id: 'Project' });
+
+export const reindexResultSchema = z
+  .strictObject({
+    indexed: z.number().int().meta({
+      description: 'Quantos projetos publicados ganharam um vetor novo',
+    }),
+  })
+  .meta({ id: 'ReindexResult' });
+
+export type ReindexResult = z.infer<typeof reindexResultSchema>;

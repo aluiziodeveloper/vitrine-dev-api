@@ -4,6 +4,7 @@ import {
   NotFoundException,
   UnprocessableEntityException,
 } from '@nestjs/common';
+import { EventEmitter2 } from '@nestjs/event-emitter';
 import type { Page } from '../common/pagination.js';
 import type { Prisma } from '../generated/prisma/client.js';
 import { PrismaService } from '../prisma/prisma.service.js';
@@ -12,6 +13,10 @@ import type {
   PortfolioQuery,
   UpdateProjectDto,
 } from './project.schemas.js';
+import {
+  PROJECT_CHANGED,
+  ProjectChangedEvent,
+} from './project-changed.event.js';
 import { slugify, uniqueSlug } from './slug.js';
 
 const withTechnologies = {
@@ -26,7 +31,10 @@ export type ProjectWithTechnologies = Prisma.ProjectGetPayload<{
 
 @Injectable()
 export class ProjectsService {
-  constructor(private readonly prisma: PrismaService) {}
+  constructor(
+    private readonly prisma: PrismaService,
+    private readonly events: EventEmitter2,
+  ) {}
 
   findAll(published?: boolean): Promise<ProjectWithTechnologies[]> {
     return this.prisma.project.findMany({
@@ -89,7 +97,7 @@ export class ProjectsService {
       where: { slug: { startsWith: slug } },
       select: { slug: true },
     });
-    return this.prisma.project.create({
+    const project = await this.prisma.project.create({
       data: {
         slug: uniqueSlug(
           slug,
@@ -101,6 +109,7 @@ export class ProjectsService {
       },
       include: withTechnologies,
     });
+    return this.changed(project);
   }
 
   async publish(id: string): Promise<ProjectWithTechnologies> {
@@ -117,11 +126,12 @@ export class ProjectsService {
         `Project cannot be published without: ${missing.join(', ')}`,
       );
     }
-    return this.prisma.project.update({
+    const published = await this.prisma.project.update({
       where: { id },
       data: { published: true },
       include: withTechnologies,
     });
+    return this.changed(published);
   }
 
   async feature(id: string): Promise<ProjectWithTechnologies> {
@@ -167,11 +177,12 @@ export class ProjectsService {
 
   async unpublish(id: string): Promise<ProjectWithTechnologies> {
     await this.findOne(id);
-    return this.prisma.project.update({
+    const project = await this.prisma.project.update({
       where: { id },
       data: { published: false, featuredAt: null },
       include: withTechnologies,
     });
+    return this.changed(project);
   }
 
   async update(
@@ -179,11 +190,12 @@ export class ProjectsService {
     input: UpdateProjectDto,
   ): Promise<ProjectWithTechnologies> {
     await this.findOne(id);
-    return this.prisma.project.update({
+    const project = await this.prisma.project.update({
       where: { id },
       data: input,
       include: withTechnologies,
     });
+    return this.changed(project);
   }
 
   async setTechnologies(
@@ -203,7 +215,7 @@ export class ProjectsService {
         `Unknown technologies: ${unknown.join(', ')}`,
       );
     }
-    return this.prisma.project.update({
+    const project = await this.prisma.project.update({
       where: { id },
       data: {
         technologies: {
@@ -212,10 +224,17 @@ export class ProjectsService {
       },
       include: withTechnologies,
     });
+    return this.changed(project);
   }
 
   async remove(id: string): Promise<void> {
     await this.findOne(id);
     await this.prisma.project.delete({ where: { id } });
+  }
+
+  // The search indexes it in the background (ProjectIndexListener, module 12).
+  private changed(project: ProjectWithTechnologies): ProjectWithTechnologies {
+    this.events.emit(PROJECT_CHANGED, new ProjectChangedEvent(project.id));
+    return project;
   }
 }

@@ -26,12 +26,15 @@ import {
   projectDraftSchema,
 } from './project-draft.schemas.js';
 import { ProjectDraftService } from './project-draft.service.js';
+import { ProjectIndexer } from '../search/project-indexer.service.js';
 import {
   type CreateProjectDto,
   createProjectSchema,
   type ListProjectsQuery,
   listProjectsQuerySchema,
   projectSchema,
+  type ReindexResult,
+  reindexResultSchema,
   type SetProjectTechnologiesDto,
   setProjectTechnologiesSchema,
   type UpdateProjectDto,
@@ -48,6 +51,7 @@ export class ProjectsController {
   constructor(
     private readonly projectsService: ProjectsService,
     private readonly projectDraftService: ProjectDraftService,
+    private readonly projectIndexer: ProjectIndexer,
   ) {}
 
   @Get()
@@ -91,6 +95,16 @@ export class ProjectsController {
     @Body({ schema: draftProjectSchema }) input: DraftProjectDto,
   ): Promise<ProjectDraft> {
     return this.projectDraftService.draft(input.notes);
+  }
+
+  // Module 12: after changing the embedding model, or when indexing failed (RN09).
+  @Post('reindex')
+  @UseGuards(AiAvailableGuard)
+  @HttpCode(HttpStatus.OK)
+  @ApiOkResponse({ standardSchema: reindexResultSchema })
+  @ApiError(503, 'O modelo está desligado, parado ou lento (RN09)')
+  async reindex(): Promise<ReindexResult> {
+    return { indexed: await this.projectIndexer.reindexPublished() };
   }
 
   @Post(':id/publish')

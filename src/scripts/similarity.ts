@@ -9,7 +9,6 @@ import { createAiOptions } from '../ai/ai-options.js';
 import { type Env, validateEnv } from '../config/env.js';
 import { cosineDistance } from '../search/cosine-distance.js';
 import { EmbeddingsService } from '../search/embeddings.service.js';
-import { SearchModule } from '../search/search.module.js';
 
 // Only what the script needs: the configuration and the model, no HTTP and no database.
 @Module({
@@ -20,8 +19,8 @@ import { SearchModule } from '../search/search.module.js';
       inject: [ConfigService],
       useFactory: createAiOptions,
     }),
-    SearchModule,
   ],
+  providers: [EmbeddingsService],
 })
 class SimilarityModule {}
 
