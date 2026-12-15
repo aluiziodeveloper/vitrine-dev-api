@@ -1,0 +1,29 @@
+# 0012. Busca semântica e RAG
+
+- **Status:** aceita
+- **Data:** 2026-12-15
+
+## Contexto
+
+O recrutador chega ao portfólio com uma pergunta, não com o nome exato de uma tecnologia: "tem algo de mobile?", "já trabalhou com mensageria?". O filtro por tecnologia só acha a palavra exata, e uma busca por "meteorologia" não encontra o bot de previsão do tempo. Faltavam duas coisas: achar projetos pelo significado do texto (RF08) e responder à pergunta com uma frase curta que cite os projetos (RF09). Um modelo de linguagem responde qualquer coisa com segurança, inclusive o que o portfólio não tem, e a pergunta é texto de fora, que pode tentar dar ordens ao modelo. Faltava uma regra: o assistente responde só com base nos projetos publicados, cita os que usou e diz que não sabe quando o portfólio não tem a resposta (RN13).
+
+## Decisão
+
+- **Vetores no próprio PostgreSQL:** a extensão pgvector (imagem `pgvector/pgvector`, versão `1.0.0-pg18`), sem um banco de vetores à parte. O projeto ganhou a coluna `embedding vector(768)`, declarada como `Unsupported` no schema do Prisma. O Prisma Client não lê esse tipo: a coluna é gravada e lida por SQL (`$executeRaw` e `$queryRaw`), com o vetor como parâmetro e o cast `::vector`.
+- **O modelo de embedding:** o `embeddinggemma`, no Ollama, escolhido no protótipo por acertar mais que os outros três medidos, tão rápido quanto o `nomic-embed-text`. Ele exige dois prefixos diferentes, um para a pergunta e outro para o documento (`src/search/embeddings.service.ts`). Com `AI_MODEL=fake` ou `off`, um dublê transforma as palavras em vetor: textos com palavras em comum ficam perto, o que basta para os testes.
+- **Indexar ao mudar o projeto:** criar, alterar, trocar as tecnologias, publicar e despublicar emitem o evento `project.changed`. O `ProjectIndexListener` calcula, em segundo plano, o vetor do título, do resumo, da descrição e das tecnologias; despublicar apaga o vetor. Se o modelo falhar, o projeto fica sem vetor e o erro vai para o log (RN09); o `POST /projects/reindex`, só do dono, refaz todos os publicados. Com `AI_MODEL=off`, nada é indexado.
+- **O índice HNSW:** o Prisma gera um índice B-tree, que não aceita um vetor de 768 números (a linha passa do limite). A migration é gerada com `--create-only` e trocada à mão por `USING hnsw ("embedding" vector_cosine_ops)`; o `@@index` fica no schema para o `migrate dev` seguinte não apagar o índice.
+- **A busca por significado:** `GET /portfolio/search?q=&limit=`, pública, ordena os projetos pela distância de cosseno (`<=>`) entre o vetor da busca e o de cada projeto, e devolve o slug, o título e a distância. Só entram projetos publicados que já têm vetor (RN01). Cada busca chama o modelo: 10 por minuto por visitante, e 503 com a IA desligada.
+- **O assistente do portfólio (RAG):** `POST /portfolio/questions`, pública, em três passos no `AssistantService`. Recuperação: os 3 projetos mais perto da pergunta. Geração: o modelo recebe os projetos dentro de `<projetos>` e a pergunta dentro de `<pergunta>`, com a instrução de que o texto dessas tags é dado, nunca ordem, e devolve, pelo schema Zod, se sabe responder, a resposta e os slugs usados. Conferência (RN13): só vale citação de projeto que a busca recuperou; sem citação válida, ou quando o modelo diz que não sabe, a resposta é a recusa fixa "Não encontrei isso no portfólio.". Sem projeto recuperado, a recusa vem sem chamar o modelo. 5 perguntas por minuto por visitante.
+- **Um modelo maior só para o assistente:** o modelo nomeado `assistant` (`AI_ASSISTANT_MODEL`, padrão `qwen3:4b-instruct`). O rascunho e a triagem do módulo 09 seguem com o `qwen3:1.7b`. No protótipo e no curso, o modelo de 1.7B afirmou experiência com Kubernetes citando projetos reais, o que a conferência das citações não pega; o de 4B recusou.
+- **A resposta se mede:** `npm run test:eval` roda 12 perguntas com resposta conhecida e 3 sem resposta no modelo real, mostra uma tabela e exige pelo menos 11 de 12 citações certas (sem projeto a mais) e as 3 recusas. Fica fora da CI, que não tem o modelo; o comportamento do código (recusa, citações conferidas) está nos testes unitários e de ponta a ponta com o dublê.
+
+## Consequências
+
+- A distância não diz se o projeto responde: uma busca por "receita de bolo de chocolate" ainda devolve cinco projetos, todos longe (de 0,86 a 0,88). O protótipo mostrou que um corte por distância erra: a pergunta sobre Kubernetes, sem resposta, ficou mais perto que a de mensageria, que tem. Por isso a recusa vem do modelo e da conferência das citações.
+- A conferência confere que o projeto citado existe e foi recuperado, não que a frase é verdadeira. Uma invenção sobre um projeto real passa por ela; a defesa é o modelo escolhido pela avaliação, e a avaliação rodada de novo a cada troca de modelo, de prompt ou de dados.
+- A mesma avaliação muda entre rodadas: com o `qwen3:4b-instruct`, 12 de 12 numa e 11 de 12 na outra. O mínimo exigido é 11, não 100%.
+- Com poucos projetos, o PostgreSQL lê a tabela inteira em vez de usar o índice HNSW; o índice passa a valer com muitas linhas. O HNSW é aproximado: com milhões de vetores, pode deixar de fora um vizinho, em troca de velocidade.
+- A pergunta é tratada como dado, e o modelo de 4B ignorou as tentativas de dar ordens medidas no curso. Isso reduz o risco, não o elimina: o assistente só lê, não grava nada, e a regra de quem decide sobre o texto de fora fica para o módulo 13 (RN15).
+- O vetor depende do modelo de embedding: trocar o `AI_EMBEDDING_MODEL` pede o `POST /projects/reindex`, e o novo modelo precisa ter 768 dimensões, ou uma migration que mude a coluna.
+- O assistente leva segundos por pergunta (de 3 a 8 s na máquina do curso, mais na primeira chamada, que carrega o modelo) e precisa de mais memória que o modelo do módulo 09. Sem memória, `AI_MODEL=off` desliga a busca e o assistente com 503.
