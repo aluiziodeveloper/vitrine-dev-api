@@ -1,135 +1,101 @@
-<p align="center">
-  <a href="http://nestjs.com/" target="blank"><img src="https://nestjs.com/img/logo-small.svg" width="120" alt="Nest Logo" /></a>
-</p>
+# Vitrine Dev
 
-[circleci-image]: https://img.shields.io/circleci/build/github/nestjs/nest/master?token=abc123def456
-[circleci-url]: https://circleci.com/gh/nestjs/nest
+A API do meu portfólio: os meus projetos, um formulário de contato e um assistente que responde a recrutadores com base no que eu construí. NestJS, Prisma, PostgreSQL com pgvector e IA local com o Ollama, tudo em contêineres.
 
-  <p align="center">A progressive <a href="http://nodejs.org" target="_blank">Node.js</a> framework for building efficient and scalable server-side applications.</p>
-    <p align="center">
-<a href="https://www.npmjs.com/~nestjscore" target="_blank"><img src="https://img.shields.io/npm/v/@nestjs/core.svg" alt="NPM Version" /></a>
-<a href="https://www.npmjs.com/~nestjscore" target="_blank"><img src="https://img.shields.io/npm/l/@nestjs/core.svg" alt="Package License" /></a>
-<a href="https://www.npmjs.com/~nestjscore" target="_blank"><img src="https://img.shields.io/npm/dm/@nestjs/common.svg" alt="NPM Downloads" /></a>
-<a href="https://circleci.com/gh/nestjs/nest" target="_blank"><img src="https://img.shields.io/circleci/build/github/nestjs/nest/master" alt="CircleCI" /></a>
-<a href="https://discord.gg/G7Qnnhy" target="_blank"><img src="https://img.shields.io/badge/discord-online-brightgreen.svg" alt="Discord"/></a>
-<a href="https://opencollective.com/nest#backer" target="_blank"><img src="https://opencollective.com/nest/backers/badge.svg" alt="Backers on Open Collective" /></a>
-<a href="https://opencollective.com/nest#sponsor" target="_blank"><img src="https://opencollective.com/nest/sponsors/badge.svg" alt="Sponsors on Open Collective" /></a>
-  <a href="https://paypal.me/kamilmysliwiec" target="_blank"><img src="https://img.shields.io/badge/Donate-PayPal-ff3f59.svg" alt="Donate us"/></a>
-    <a href="https://opencollective.com/nest#sponsor"  target="_blank"><img src="https://img.shields.io/badge/Support%20us-Open%20Collective-41B883.svg" alt="Support us"></a>
-  <a href="https://twitter.com/nestframework" target="_blank"><img src="https://img.shields.io/twitter/follow/nestframework.svg?style=social&label=Follow" alt="Follow us on Twitter"></a>
-</p>
-  <!--[![Backers on Open Collective](https://opencollective.com/nest/backers/badge.svg)](https://opencollective.com/nest#backer)
-  [![Sponsors on Open Collective](https://opencollective.com/nest/sponsors/badge.svg)](https://opencollective.com/nest#sponsor)-->
+[![CI](https://github.com/aluiziodeveloper/vitrine-dev-api/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/aluiziodeveloper/vitrine-dev-api/actions/workflows/ci.yml)
+[![Cobertura dos services: mínimo de 80%, cobrado pela CI](https://img.shields.io/badge/cobertura_dos_services-m%C3%ADnimo_80%25-brightgreen)](vitest.config.ts)
+[![Imagem no GitHub Container Registry](https://img.shields.io/badge/imagem-ghcr.io-blue)](https://github.com/aluiziodeveloper/vitrine-dev-api/pkgs/container/vitrine-dev-api)
 
-## Description
+![O site do portfólio listando os projetos, o filtro por tecnologia, o envio do contato e a documentação da API no Swagger](docs/demo.gif)
 
-[Nest](https://github.com/nestjs/nest) framework TypeScript starter repository.
+## O que ela faz
 
-## Project setup
+**Para quem visita o portfólio** (rotas públicas):
 
-```bash
-$ npm install
-```
+- Lista os projetos publicados, com filtro por tecnologia (`GET /portfolio/projects`).
+- Busca os projetos pelo sentido da frase, não só pelas palavras (`GET /portfolio/search`).
+- Responde perguntas sobre o meu trabalho, citando os projetos que usou (`POST /portfolio/questions`).
+- Compara uma vaga com os meus projetos: o que eles provam e o que falta (`POST /portfolio/job-match`).
+- Recebe mensagens de contato, que a IA classifica e resume (`POST /contact-messages`).
 
-## Compile and run the project
+**Para mim, o dono** (com login):
 
-```bash
-# development
-$ npm run start
+- Cadastro de projetos e tecnologias, com rascunho da descrição feito pela IA a partir das minhas anotações.
+- Publicar, destacar e tirar do ar; ler e arquivar as mensagens.
 
-# watch mode
-$ npm run start:dev
+**Para outros programas:** a busca e a leitura dos projetos como ferramentas de MCP (`search-projects` e `get-project`), em `POST /mcp`.
 
-# production mode
-$ npm run start:prod
-```
+A documentação de todas as rotas fica em `/docs` (Swagger). A saúde, em `/health` e `/health/ready`.
 
-## Run tests
+## Como subir
+
+### Produção na sua máquina, com um comando
+
+Precisa só do Docker. O Caddy serve o site e a API em `https://localhost:8443`, com HTTPS; a API vem da imagem que a CI publica.
 
 ```bash
-# unit tests
-$ npm run test
-
-# e2e tests
-$ npm run test:e2e
-
-# test coverage
-$ npm run test:cov
-
-# assistant evaluation: the real model in Ollama, outside the CI
-$ npm run test:eval
+git clone https://github.com/aluiziodeveloper/vitrine-dev-api.git
+git clone https://github.com/aluiziodeveloper/vitrine-dev-site.git
+cd vitrine-dev-api
+cp .env.production.example .env.production   # preencha os segredos (openssl rand -hex 32)
+docker compose -f compose.prod.yaml --env-file .env.production up -d --wait
+docker compose -f compose.prod.yaml --env-file .env.production run --rm api node dist/scripts/create-owner.js
 ```
 
-## Deployment
-
-When you're ready to deploy your NestJS application to production, there are some key steps you can take to ensure it runs as efficiently as possible. Check out the [deployment documentation](https://docs.nestjs.com/deployment) for more information.
-
-If you are looking for a cloud-based platform to deploy your NestJS application, check out [Mau](https://mau.nestjs.com), our official platform for deploying NestJS applications on AWS. Mau makes deployment straightforward and fast, requiring just a few simple steps:
+Na primeira subida, o serviço `models` baixa os modelos do Ollama, alguns gigabytes. O navegador só confia no endereço depois que você instala a autoridade local do Caddy:
 
 ```bash
-$ npm install -g @nestjs/mau
-$ mau deploy
+docker compose -f compose.prod.yaml --env-file .env.production cp proxy:/data/caddy/pki/authorities/local/root.crt caddy-root.crt
 ```
 
-With Mau, you can deploy your application in just a few clicks, allowing you to focus on building features rather than managing infrastructure.
+Backup e restauração do banco: `sh scripts/backup.sh` e `sh scripts/restore.sh backups/<arquivo>.dump`.
 
-## Observability
+### Desenvolvimento
 
-In production applications, observability is essential for understanding how your system behaves, detecting issues early, and maintaining reliable performance.
-
-[NestJS Observe](https://observe.nestjs.com) automatically instruments your NestJS application, giving you deep visibility into your system with minimal setup:
-
-- **Distributed tracing:** Follow requests across services and understand how they flow through your system.
-- **Waterfall analysis:** Visualize request execution and identify slow operations, bottlenecks, and unexpected delays.
-- **Performance analysis:** Analyze application performance in real time and quickly pinpoint areas that need optimization.
-- **Metrics:** Track key application and infrastructure metrics to understand system health and performance trends.
-- **Logging:** Centralize and correlate logs with traces and other telemetry to make debugging easier.
-- **Error tracking:** Detect errors quickly and investigate their root causes with the surrounding context.
-- **SLA monitoring:** Track service-level objectives and identify when your application is approaching or exceeding defined thresholds.
-- **Alarms and alerts:** Set up alerts for critical errors, performance degradation, SLA violations, and other anomalies so your team can react quickly.
-
-To add it to this project, run this and approve the code it prints at [observe.nestjs.com/link](https://observe.nestjs.com/link) - signing up for free if you have no account:
+Precisa do Node.js da versão do `.nvmrc` e do Docker.
 
 ```bash
-$ npx @nestjs/observe link
+docker compose up -d          # PostgreSQL e Ollama
+cp .env.example .env
+npm ci
+npx prisma migrate deploy
+npx prisma db seed            # o dono e projetos de exemplo
+npm run start:dev             # http://localhost:3000
 ```
 
-It installs `@nestjs/observe`, wires it into `AppModule` and `main.ts`, and writes the app key and secret into `.env`, which every `nest start` script (`start`, `start:dev`, `start:debug`) then loads. In production, set `OBSERVE_APP_KEY` and `OBSERVE_APP_SECRET` in the environment instead.
+Com `AI_MODEL=fake`, o padrão do `.env.example`, a API roda sem nenhum modelo baixado.
 
-Or do it by hand:
+## Testes
 
 ```bash
-$ npm install @nestjs/observe
+npm test             # unitários
+npm run test:cov     # unitários, com a meta de cobertura dos services
+npm run test:e2e     # de ponta a ponta, num banco próprio
+npm run test:eval    # o assistente com o modelo de verdade, fora da CI
 ```
 
-Then follow the [setup guide](https://docs.nestjs.com/observability/sdk) - it takes a single import and an app key.
+A CI roda formatação, lint, tipos, os testes, o build e a imagem Docker em todo PR. No merge, ela publica a imagem que passou em tudo.
 
-The free plan needs no payment details and covers 300,000 events a month. You can also browse the [live demo](https://www.observe-demo.nestjs.com/dashboard) first - the whole dashboard over a busy service's data, with nothing to install.
+## Decisões
 
-## Resources
+Cada decisão importante tem um registro em [`docs/adr`](docs/adr), com o contexto, o que foi escolhido e o custo. Os termos do projeto estão no [glossário](docs/glossario.md).
 
-Check out a few resources that may come in handy when working with NestJS:
+| ADR | Decisão |
+| --- | --- |
+| [0001](docs/adr/0001-registrar-decisoes.md) | Registrar as decisões do projeto |
+| [0002](docs/adr/0002-desenho-das-rotas.md) | Desenho das rotas da API |
+| [0003](docs/adr/0003-modulos-controllers-e-services.md) | Módulos, controllers e services |
+| [0004](docs/adr/0004-validacao-com-zod.md) | Validação na entrada com Zod |
+| [0005](docs/adr/0005-banco-de-dados-com-prisma-e-postgresql.md) | Banco de dados com Prisma e PostgreSQL |
+| [0006](docs/adr/0006-relacionamentos-e-consultas.md) | Relacionamentos e consultas |
+| [0007](docs/adr/0007-erros-interceptors-e-middleware.md) | Erros, interceptors e middleware |
+| [0008](docs/adr/0008-autenticacao-e-seguranca.md) | Autenticação e segurança |
+| [0009](docs/adr/0009-ia-local-com-ollama.md) | IA local com Ollama |
+| [0010](docs/adr/0010-documentacao-com-openapi.md) | Documentação com OpenAPI |
+| [0011](docs/adr/0011-testes-de-ponta-a-ponta-e-ci.md) | Testes de ponta a ponta e CI |
+| [0012](docs/adr/0012-busca-semantica-e-rag.md) | Busca semântica e RAG |
+| [0013](docs/adr/0013-agentes-ferramentas-e-mcp.md) | Agentes, ferramentas e MCP |
 
-- Visit the [NestJS Documentation](https://docs.nestjs.com) to learn more about the framework.
-- For questions and support, please visit our [Discord channel](https://discord.gg/G7Qnnhy).
-- To dive deeper and get more hands-on experience, check out our official video [courses](https://courses.nestjs.com/).
-- Deploy your application to AWS with the help of [NestJS Mau](https://mau.nestjs.com) in just a few clicks.
-- Auto-instrument your application with [NestJS Observe](https://observe.nestjs.com). Distributed tracing, metrics, and logging made easy. Error tracking and performance monitoring for your NestJS applications.
-- Visualize your application graph and interact with the NestJS application in real-time using [NestJS Devtools](https://devtools.nestjs.com).
-- Need help with your project (part-time to full-time)? Check out our official [enterprise support](https://enterprise.nestjs.com).
-- To stay in the loop and get updates, follow us on [X](https://x.com/nestframework) and [LinkedIn](https://linkedin.com/company/nestjs).
-- Looking for a job, or have a job to offer? Check out our official [Jobs board](https://jobs.nestjs.com).
+## O que eu aprendi
 
-## Support
-
-Nest is an MIT-licensed open source project. It can grow thanks to the sponsors and support by the amazing backers. If you'd like to join them, please [read more here](https://docs.nestjs.com/support).
-
-## Stay in touch
-
-- Author - [Kamil Myśliwiec](https://twitter.com/kammysliwiec)
-- Website - [https://nestjs.com](https://nestjs.com/)
-- Twitter - [@nestframework](https://twitter.com/nestframework)
-
-## License
-
-Nest is [MIT licensed](https://github.com/nestjs/nest/blob/master/LICENSE).
+_Esta seção é sua: escreva com as suas palavras o que foi mais difícil, o que você faria diferente e do que mais se orgulha neste projeto. É o trecho que mostra quem você é._
