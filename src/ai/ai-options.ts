@@ -4,6 +4,7 @@ import { FakeModel } from '@nestjs/ai/testing';
 import type { ConfigService } from '@nestjs/config';
 import type { Env } from '../config/env.js';
 import { fakeObjects } from './fake-answers.js';
+import { createFakeEmbeddingModel } from './fake-embeddings.js';
 
 export function createAiOptions(
   config: ConfigService<Env, true>,
@@ -11,7 +12,10 @@ export function createAiOptions(
   const modelName = config.get('AI_MODEL', { infer: true });
   // With "off", AiAvailableGuard answers 503 before any call reaches the model.
   if (modelName === 'fake' || modelName === 'off') {
-    return { models: { default: createFakeModel() } };
+    return {
+      models: { default: createFakeModel() },
+      embeddingModels: { default: createFakeEmbeddingModel() },
+    };
   }
 
   const ollama = createOpenAICompatible({
@@ -20,16 +24,26 @@ export function createAiOptions(
     // Sends the JSON Schema of the answer to Ollama, which makes the model follow it.
     supportsStructuredOutputs: true,
   });
+  const timeout =
+    `${config.get('AI_TIMEOUT_SECONDS', { infer: true })}s` as const;
   return {
     models: { default: ollama(modelName) },
+    // Module 12: the text becomes a vector through Ollama's /v1/embeddings.
+    embeddingModels: {
+      default: ollama.embeddingModel(
+        config.get('AI_EMBEDDING_MODEL', { infer: true }),
+      ),
+    },
     defaults: {
       temperature: 0.2,
       // RN09: give up on a slow model, and try only once more.
-      timeout: `${config.get('AI_TIMEOUT_SECONDS', { infer: true })}s`,
+      timeout,
       retry: { attempts: 2 },
       // Without this, qwen3 "thinks" before answering: slower, and sometimes it loops.
       providerOptions: { ollama: { reasoningEffort: 'none' } },
     },
+    // The embedding calls do not inherit the defaults above: they get their own.
+    embeddingDefaults: { timeout, retry: { attempts: 2 } },
   };
 }
 
