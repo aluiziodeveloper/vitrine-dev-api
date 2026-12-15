@@ -1,6 +1,7 @@
 import { AgentFunction } from '@nestjs/ai';
 import { Public } from '@nestjs/authentication';
 import { Injectable } from '@nestjs/common';
+import { Tool } from '@nestjs/mcp';
 import { z } from 'zod';
 import { PrismaService } from '../prisma/prisma.service.js';
 import { SearchService } from './search.service.js';
@@ -23,6 +24,25 @@ export const getProjectInput = z.object({
     .max(100)
     .describe('The slug of a project, as search-projects returns it'),
 });
+
+// Each tool is declared twice, with the same name, description and schema:
+// once for the app's own model calls, once for MCP clients outside the app.
+const searchProjects = {
+  name: 'search-projects',
+  description:
+    'Searches the published projects of the portfolio by meaning. Returns up to 3 projects, the closest first.',
+  inputSchema: searchProjectsInput,
+};
+
+const getProject = {
+  name: 'get-project',
+  description:
+    'Returns one published project of the portfolio by its slug, with its description.',
+  inputSchema: getProjectInput,
+};
+
+// Tells MCP clients that a call changes nothing.
+const readOnly = { annotations: { readOnlyHint: true } };
 
 // How many projects one search gives the model.
 export const TOOL_SEARCH_SIZE = 3;
@@ -48,12 +68,8 @@ export class PortfolioTools {
     private readonly searchService: SearchService,
   ) {}
 
-  @AgentFunction({
-    name: 'search-projects',
-    description:
-      'Searches the published projects of the portfolio by meaning. Returns up to 3 projects, the closest first.',
-    inputSchema: searchProjectsInput,
-  })
+  @AgentFunction(searchProjects)
+  @Tool({ ...searchProjects, ...readOnly })
   async search({
     query,
   }: z.infer<typeof searchProjectsInput>): Promise<PortfolioProject[]> {
@@ -76,12 +92,8 @@ export class PortfolioTools {
     );
   }
 
-  @AgentFunction({
-    name: 'get-project',
-    description:
-      'Returns one published project of the portfolio by its slug, with its description.',
-    inputSchema: getProjectInput,
-  })
+  @AgentFunction(getProject)
+  @Tool({ ...getProject, ...readOnly })
   async get({ slug }: z.infer<typeof getProjectInput>) {
     const project = await this.prisma.project.findUnique({
       where: { slug },
