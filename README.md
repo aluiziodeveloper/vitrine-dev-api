@@ -98,4 +98,10 @@ Cada decisão importante tem um registro em [`docs/adr`](docs/adr), com o contex
 
 ## O que eu aprendi
 
-_Esta seção é sua: escreva com as suas palavras o que foi mais difícil, o que você faria diferente e do que mais se orgulha neste projeto. É o trecho que mostra quem você é._
+O que mais me ensinou neste projeto foi desconfiar do que parece funcionar. Escrever o teste antes e vê-lo falhar me mostrou, mais de uma vez, que eu estava testando a coisa errada.
+
+A parte mais difícil foi a IA local. O modelo erra, demora e às vezes nem está no ar, e a API precisava continuar útil assim: com prazo, com plano B, com o código decidindo o que o modelo não deve decidir, e com uma avaliação que roda o modelo de verdade em vez de confiar na impressão de uma conversa.
+
+Na produção, aprendi que um backup só vale depois de restaurado. Apaguei o banco de propósito, trouxe os dados de volta e, no caminho, descobri que uma restauração que falhava deixava o site fora do ar.
+
+Se começasse de novo, pensaria no proxy e no HTTPS desde o primeiro dia, e não só no fim. Do que mais me orgulho: qualquer pessoa clona este repositório e, com poucos comandos, sobe a Vitrine inteira, com o site, a API, o banco, a IA e o HTTPS, a partir de uma imagem que só existe porque passou por todos os testes.
