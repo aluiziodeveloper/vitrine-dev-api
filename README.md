@@ -55,6 +55,9 @@ $ npm run test:e2e
 
 # test coverage
 $ npm run test:cov
+
+# assistant evaluation: the real model in Ollama, outside the CI
+$ npm run test:eval
 ```
 
 ## Deployment
