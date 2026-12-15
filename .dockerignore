@@ -10,6 +10,9 @@ src/generated
 coverage
 *.tsbuildinfo
 
+# The backups of the database (14-08): real data, never in the image.
+backups
+
 # Not needed to build or run the API.
 .git
 .github
