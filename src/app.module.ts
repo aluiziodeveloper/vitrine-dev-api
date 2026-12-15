@@ -26,6 +26,7 @@ import { AuthModule } from './auth/auth.module.js';
 import { AiStatusModule } from './ai/ai-status.module.js';
 import { AssistantModule } from './assistant/assistant.module.js';
 import { JobMatchModule } from './job-match/job-match.module.js';
+import { HealthModule } from './health/health.module.js';
 import { createAiOptions } from './ai/ai-options.js';
 import { HttpThrottlerGuard } from './common/http-throttler.guard.js';
 
@@ -50,6 +51,7 @@ import { HttpThrottlerGuard } from './common/http-throttler.guard.js';
     AiStatusModule,
     AssistantModule,
     JobMatchModule,
+    HealthModule,
     // The portfolio tools for MCP clients, at POST /mcp and over stdio.
     // Public: the tools read only what the public routes already show.
     McpModule.forRoot({
