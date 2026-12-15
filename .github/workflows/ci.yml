@@ -13,6 +13,10 @@ jobs:
   checks:
     name: Checks
     runs-on: ubuntu-latest
+    # Publishing the image needs to write packages; only the push to main does it.
+    permissions:
+      contents: read
+      packages: write
     env:
       DATABASE_URL: postgresql://vitrine:vitrine@localhost:5432/vitrine
       TEST_DATABASE_URL: postgresql://vitrine:vitrine@localhost:5432/vitrine_test
@@ -64,8 +68,25 @@ jobs:
       - name: Build
         run: npm run build
 
+      # The names of the image in the registry: latest on main, and the commit (sha-...).
+      - name: Name and label the image
+        id: meta
+        uses: docker/metadata-action@v6
+        with:
+          images: ghcr.io/${{ github.repository }}
+          tags: |
+            type=raw,value=latest,enable={{is_default_branch}}
+            type=sha
+
       - name: Build the Docker image
-        run: docker build -t vitrine-api .
+        uses: docker/build-push-action@v7
+        with:
+          context: .
+          load: true
+          tags: |
+            vitrine-api
+            ${{ steps.meta.outputs.tags }}
+          labels: ${{ steps.meta.outputs.labels }}
 
       # The production compose must stay valid; the values are only for the check.
       - name: Check the production compose
@@ -74,6 +95,7 @@ jobs:
           POSTGRES_PASSWORD: ci
           JWT_SECRET: ci
           CORS_ORIGIN: https://localhost
+          API_IMAGE: ghcr.io/example/vitrine-dev-api:latest
 
       # The image applies the migrations on start: it must come up on an
       # empty database and answer ready.
@@ -90,3 +112,21 @@ jobs:
           done
           docker logs api
           exit 1
+
+      # Only an image that passed every check above, and only from main.
+      - name: Log in to the GitHub Container Registry
+        if: github.event_name == 'push'
+        uses: docker/login-action@v4
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+
+      - name: Publish the image
+        if: github.event_name == 'push'
+        env:
+          TAGS: ${{ steps.meta.outputs.tags }}
+        run: |
+          for tag in $TAGS; do
+            docker push "$tag"
+          done
