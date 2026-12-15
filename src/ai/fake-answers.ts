@@ -12,6 +12,9 @@ export const fakeObjects: Record<string, unknown> = {
     answer: 'Sim: a API de Tarefas é uma API REST com testes.',
     citedSlugs: ['api-de-tarefas'],
   },
+  JobRequirements: {
+    requirements: ['NestJS', 'PostgreSQL', 'Kubernetes'],
+  },
   ContactTriage: {
     category: 'question',
     summary: 'Pergunta sobre um projeto do portfólio.',
