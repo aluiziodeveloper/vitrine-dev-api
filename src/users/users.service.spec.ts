@@ -59,4 +59,17 @@ describe('UsersService', () => {
   it('refuses an unknown email', async () => {
     expect(await service.verifyPassword(EMAIL, PASSWORD)).toBeNull();
   });
+
+  it('saves the owner: creates it, then sets a new password', async () => {
+    const created = await service.saveOwner(EMAIL, PASSWORD);
+    const saved = await service.saveOwner(EMAIL, 'a nova senha do dono');
+
+    expect(saved).toEqual(created);
+    expect(saved).not.toHaveProperty('passwordHash');
+    expect(prisma.users).toHaveLength(1);
+    expect(await service.verifyPassword(EMAIL, PASSWORD)).toBeNull();
+    expect(await service.verifyPassword(EMAIL, 'a nova senha do dono')).toEqual(
+      created,
+    );
+  });
 });

@@ -20,6 +20,17 @@ export class UsersService {
     });
   }
 
+  /** Creates the owner, or sets a new password if the email is already there (D49). */
+  async saveOwner(email: string, password: string): Promise<PublicUser> {
+    const passwordHash = await this.passwordHasher.hash(password);
+    return this.prisma.user.upsert({
+      where: { email },
+      update: { passwordHash },
+      create: { email, passwordHash },
+      omit: { passwordHash: true },
+    });
+  }
+
   findById(id: string): Promise<PublicUser | null> {
     return this.prisma.user.findUnique({
       where: { id },
