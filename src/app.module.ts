@@ -8,7 +8,7 @@ import { AiModule } from '@nestjs/ai';
 import { ConfigModule, ConfigService } from '@nestjs/config';
 import { EventEmitterModule } from '@nestjs/event-emitter';
 import { APP_FILTER, APP_GUARD, APP_INTERCEPTOR, APP_PIPE } from '@nestjs/core';
-import { ThrottlerGuard, ThrottlerModule } from '@nestjs/throttler';
+import { ThrottlerModule } from '@nestjs/throttler';
 import { AppController } from './app.controller.js';
 import { AppService } from './app.service.js';
 import { validateEnv } from './config/env.js';
@@ -23,6 +23,7 @@ import { AuthModule } from './auth/auth.module.js';
 import { AiStatusModule } from './ai/ai-status.module.js';
 import { AssistantModule } from './assistant/assistant.module.js';
 import { createAiOptions } from './ai/ai-options.js';
+import { HttpThrottlerGuard } from './common/http-throttler.guard.js';
 
 @Module({
   imports: [
@@ -48,7 +49,7 @@ import { createAiOptions } from './ai/ai-options.js';
   controllers: [AppController],
   providers: [
     AppService,
-    { provide: APP_GUARD, useClass: ThrottlerGuard },
+    { provide: APP_GUARD, useClass: HttpThrottlerGuard },
     { provide: APP_PIPE, useClass: StandardSchemaValidationPipe },
     { provide: APP_FILTER, useClass: ErrorResponseFilter },
     { provide: APP_INTERCEPTOR, useClass: ResponseTimeInterceptor },
