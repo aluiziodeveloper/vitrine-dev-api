@@ -26,9 +26,14 @@ model Project {
   featuredAt  DateTime?
   createdAt   DateTime  @default(now())
   updatedAt   DateTime  @updatedAt
+  // Module 12: the meaning of the project, from embeddinggemma. The Prisma Client does not read
+  // this type: it is written and read with SQL (ProjectIndexer, the semantic search).
+  embedding   Unsupported("vector(768)")?
 
   technologies Technology[]
 
+  // The migration turns this index into HNSW by hand (see its migration.sql).
+  @@index([embedding], map: "projects_embedding_hnsw_idx")
   @@map("projects")
 }
 

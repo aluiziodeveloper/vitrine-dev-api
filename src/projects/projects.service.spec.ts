@@ -3,9 +3,11 @@ import {
   NotFoundException,
   UnprocessableEntityException,
 } from '@nestjs/common';
+import { EventEmitter2 } from '@nestjs/event-emitter';
 import { Test, TestingModule } from '@nestjs/testing';
 import { PrismaService } from '../prisma/prisma.service.js';
 import { FakePrismaService } from '../prisma/prisma.service.fake.js';
+import { PROJECT_CHANGED } from './project-changed.event.js';
 import { ProjectsService } from './projects.service.js';
 
 const PUBLISHED_ID = 'dafc2486-6bc4-4734-aa49-c300dc4c38de';
@@ -17,9 +19,15 @@ const POSTGRES_ID = '01a23963-0863-737d-84d7-52434de4d601';
 describe('ProjectsService', () => {
   let service: ProjectsService;
   let prisma: FakePrismaService;
+  let changed: string[];
 
   beforeEach(async () => {
     prisma = new FakePrismaService();
+    changed = [];
+    const events = new EventEmitter2();
+    events.on(PROJECT_CHANGED, (event: { id: string }) =>
+      changed.push(event.id),
+    );
     const createdAt = new Date('2026-01-01T00:00:00Z');
     prisma.projects = [
       {
@@ -54,10 +62,36 @@ describe('ProjectsService', () => {
       providers: [
         ProjectsService,
         { provide: PrismaService, useValue: prisma },
+        { provide: EventEmitter2, useValue: events },
       ],
     }).compile();
 
     service = module.get<ProjectsService>(ProjectsService);
+  });
+
+  describe('search index (module 12)', () => {
+    it('announces every change to the text or to the publication', async () => {
+      const created = await service.create({ title: 'Blog Pessoal' });
+      await service.update(DRAFT_ID, { summary: 'A API do meu portfólio.' });
+      await service.setTechnologies(DRAFT_ID, [NESTJS_ID]);
+      await service.publish(DRAFT_ID);
+      await service.unpublish(PUBLISHED_ID);
+
+      expect(changed).toEqual([
+        created.id,
+        DRAFT_ID,
+        DRAFT_ID,
+        DRAFT_ID,
+        PUBLISHED_ID,
+      ]);
+    });
+
+    it('does not announce a highlight, which does not change the text', async () => {
+      await service.feature(PUBLISHED_ID);
+      await service.unfeature(PUBLISHED_ID);
+
+      expect(changed).toEqual([]);
+    });
   });
 
   it('should be defined', () => {
