@@ -4,10 +4,12 @@
 // Get a free hosted Postgres database in seconds: `npx create-db`
 
 generator client {
-  provider        = "prisma-client"
-  output          = "../src/generated/prisma"
+  provider            = "prisma-client"
+  output              = "../src/generated/prisma"
   // Lets the schema list the PostgreSQL extensions the database needs.
-  previewFeatures = ["postgresqlExtensions"]
+  previewFeatures     = ["postgresqlExtensions"]
+  // Explicit: inferred, it depends on the tsconfig.json being there (the Docker build)
+  importFileExtension = "js"
 }
 
 datasource db {

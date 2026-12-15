@@ -63,3 +63,6 @@ jobs:
 
       - name: Build
         run: npm run build
+
+      - name: Build the Docker image
+        run: docker build -t vitrine-api .
