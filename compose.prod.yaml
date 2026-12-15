@@ -1,5 +1,5 @@
-# Production: Caddy in front of the API built from the Dockerfile, PostgreSQL and Ollama.
-#   docker compose -f compose.prod.yaml --env-file .env.production up -d --build
+# Production: Caddy in front of the API published by the CI, PostgreSQL and Ollama.
+#   docker compose -f compose.prod.yaml --env-file .env.production up -d
 name: vitrine-producao
 
 # The models: the same list for the API and for the service that downloads them.
@@ -26,7 +26,8 @@ services:
     restart: unless-stopped
 
   api:
-    build: .
+    # The image the CI published to the GitHub Container Registry (14-09): the one that passed the checks.
+    image: ${API_IMAGE:?set it in .env.production}
     environment:
       <<: *ai
       DATABASE_URL: postgresql://vitrine:${POSTGRES_PASSWORD:?set it in .env.production}@db:5432/vitrine
