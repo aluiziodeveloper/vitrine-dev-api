@@ -21,7 +21,7 @@ A Vitrine precisava sair da pasta de desenvolvimento e rodar como produção: co
 ## Consequências
 
 - **Substitui o limite do ADR 0008 sobre o proxy:** atrás do Caddy, cada visitante tem o próprio limite. Seis tentativas de login com um IP inventado no `X-Forwarded-For` levaram 429 na sexta. O número de proxies tem de bater com o caminho real: com `TRUST_PROXY=1` e sem proxy, o cabeçalho inventado escapou do limite em 8 de 8 tentativas, e por isso o desenvolvimento fica com 0.
-- **Substitui o limite do ADR 0009 sobre a plataforma gratuita:** a produção roda o Ollama ao lado da API, com os modelos baixados uma vez num volume. Numa máquina sem memória para eles, `AI_MODEL=off` desliga a IA, e as rotas de IA respondem 503, como antes.
+- **Substitui o limite do ADR 0009 sobre a IA em produção:** a produção roda o Ollama ao lado da API, com os modelos baixados uma vez num volume. Numa máquina sem memória para eles, `AI_MODEL=off` desliga a IA, e as rotas de IA respondem 503, como antes.
 - Tudo roda numa máquina só: sem réplica do banco nem da API. Os contadores do limite seguem na memória, como diz o ADR 0008, o que só funciona com uma instância.
 - O certificado é de uma autoridade local: cada navegador e cada máquina precisam confiar nela. Num servidor com domínio próprio, o endereço do `Caddyfile` vira o domínio, e o Caddy pede um certificado público.
 - O backup fica no mesmo disco do banco. Copiar os backups para outro lugar, com criptografia, fica com o dono.

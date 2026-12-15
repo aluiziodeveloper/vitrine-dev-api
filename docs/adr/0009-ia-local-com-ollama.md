@@ -27,5 +27,5 @@ A Vitrine ganhou duas tarefas para um modelo de linguagem: escrever o rascunho d
 - Um limite apertado no schema corta o texto no meio da palavra, porque o Ollama obedece ao `maxLength` enquanto gera. O resumo do rascunho aceita até 500 caracteres, e o dono o ajusta aos 280 do projeto.
 - O evento vive na memória do processo: se a API cair entre a gravação e a triagem, a mensagem fica sem classificação, e nada tenta de novo.
 - A triagem em segundo plano termina depois da resposta: um teste que confere a categoria espera com o `vi.waitFor`.
-- No ar, a plataforma gratuita não roda o modelo: a API sobe com `AI_MODEL=off` e responde 503 nas rotas de IA (módulo 12).
+- Em produção, o modelo precisa de memória: numa máquina sem memória para ele, a API sobe com `AI_MODEL=off` e responde 503 nas rotas de IA (módulo 14).
 - O dublê vem do `@nestjs/ai/testing` e vai junto no build, porque é ele que roda quando `AI_MODEL=fake`.
