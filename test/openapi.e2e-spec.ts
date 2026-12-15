@@ -82,8 +82,6 @@ describe('OpenAPI (e2e)', () => {
     }
     expect(open.sort()).toEqual([
       'GET /',
-      'GET /health',
-      'GET /health/ready',
       'GET /portfolio/projects',
       'GET /portfolio/projects/{slug}',
       'POST /auth/sign-in',
