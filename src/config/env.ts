@@ -8,6 +8,8 @@ export const envSchema = z.object({
   CORS_ORIGIN: z.url().transform((url) => new URL(url).origin),
   // "fake" for the fake model, "off" to turn the AI off, or the name of a model in Ollama (qwen3:1.7b).
   AI_MODEL: z.string().trim().min(1).default('fake'),
+  // The model that turns text into vectors (module 12). With AI_MODEL fake or off, a fake one.
+  AI_EMBEDDING_MODEL: z.string().trim().min(1).default('embeddinggemma'),
   AI_TIMEOUT_SECONDS: z.coerce.number().int().positive().default(60),
   OLLAMA_URL: z.url().default('http://localhost:11434/v1'),
 });

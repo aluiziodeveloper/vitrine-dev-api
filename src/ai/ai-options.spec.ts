@@ -1,12 +1,13 @@
-import { FakeModel } from '@nestjs/ai/testing';
+import { FakeEmbeddingModel, FakeModel } from '@nestjs/ai/testing';
 import type { ConfigService } from '@nestjs/config';
-import type { LanguageModel } from 'ai';
+import type { EmbeddingModel, LanguageModel } from 'ai';
 import type { Env } from '../config/env.js';
 import { createAiOptions } from './ai-options.js';
 
 function configWith(aiModel: string) {
   const values: Partial<Env> = {
     AI_MODEL: aiModel,
+    AI_EMBEDDING_MODEL: 'embeddinggemma',
     AI_TIMEOUT_SECONDS: 45,
     OLLAMA_URL: 'http://localhost:11434/v1',
   };
@@ -20,6 +21,11 @@ function defaultModel(aiModel: string) {
     LanguageModel,
     string
   >;
+}
+
+function embeddingModel(aiModel: string) {
+  return createAiOptions(configWith(aiModel)).embeddingModels
+    ?.default as Exclude<EmbeddingModel, string>;
 }
 
 describe('createAiOptions', () => {
@@ -50,5 +56,26 @@ describe('createAiOptions', () => {
     const { defaults } = createAiOptions(configWith('qwen3:1.7b'));
 
     expect(defaults).toMatchObject({ timeout: '45s', retry: { attempts: 2 } });
+  });
+
+  it('uses the fake embedding model for "fake" and "off"', () => {
+    expect(embeddingModel('fake')).toBeInstanceOf(FakeEmbeddingModel);
+    expect(embeddingModel('off')).toBeInstanceOf(FakeEmbeddingModel);
+  });
+
+  it('uses the Ollama embedding model named in AI_EMBEDDING_MODEL', () => {
+    const model = embeddingModel('qwen3:1.7b');
+
+    expect(model.provider).toBe('ollama.embedding');
+    expect(model.modelId).toBe('embeddinggemma');
+  });
+
+  it('gives the embeddings the same timeout and retry (RN09)', () => {
+    const { embeddingDefaults } = createAiOptions(configWith('qwen3:1.7b'));
+
+    expect(embeddingDefaults).toEqual({
+      timeout: '45s',
+      retry: { attempts: 2 },
+    });
   });
 });
