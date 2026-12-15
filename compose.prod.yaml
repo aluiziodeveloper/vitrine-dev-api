@@ -15,6 +15,8 @@ services:
       - '8443:8443'
     volumes:
       - ./Caddyfile:/etc/caddy/Caddyfile:ro
+      # The portfolio site (the vitrine-dev-site repository), cloned next to the API.
+      - ${SITE_DIR:-../vitrine-dev-site}:/srv/site:ro
       # The local authority and the certificates: kept, or the browser would see a new authority on every start.
       - caddy-data:/data
       - caddy-config:/config
