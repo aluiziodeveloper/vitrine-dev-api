@@ -20,7 +20,8 @@ jobs:
       CORS_ORIGIN: http://localhost:5500
     services:
       db:
-        image: postgres:18.7-alpine
+        # The same image as compose.yaml: PostgreSQL 18 with pgvector.
+        image: pgvector/pgvector:1.0.0-pg18
         env:
           POSTGRES_USER: vitrine
           POSTGRES_PASSWORD: vitrine

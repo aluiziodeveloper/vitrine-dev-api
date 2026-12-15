@@ -4,12 +4,16 @@
 // Get a free hosted Postgres database in seconds: `npx create-db`
 
 generator client {
-  provider = "prisma-client"
-  output   = "../src/generated/prisma"
+  provider        = "prisma-client"
+  output          = "../src/generated/prisma"
+  // Lets the schema list the PostgreSQL extensions the database needs.
+  previewFeatures = ["postgresqlExtensions"]
 }
 
 datasource db {
-  provider = "postgresql"
+  provider   = "postgresql"
+  // citext: e-mails and technology names without case; vector: pgvector (module 12).
+  extensions = [citext, vector]
 }
 
 model Project {
