@@ -22,6 +22,7 @@ import { UsersModule } from './users/users.module.js';
 import { AuthModule } from './auth/auth.module.js';
 import { AiStatusModule } from './ai/ai-status.module.js';
 import { AssistantModule } from './assistant/assistant.module.js';
+import { JobMatchModule } from './job-match/job-match.module.js';
 import { createAiOptions } from './ai/ai-options.js';
 import { HttpThrottlerGuard } from './common/http-throttler.guard.js';
 
@@ -45,6 +46,7 @@ import { HttpThrottlerGuard } from './common/http-throttler.guard.js';
     AuthModule,
     AiStatusModule,
     AssistantModule,
+    JobMatchModule,
   ],
   controllers: [AppController],
   providers: [
