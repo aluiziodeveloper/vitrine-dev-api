@@ -57,4 +57,21 @@ describe('Security (e2e)', () => {
     expect(response.headers['x-content-type-options']).toBe('nosniff');
     expect(response.headers['x-powered-by']).toBeUndefined();
   });
+
+  it('counts each visitor apart behind the proxy', async () => {
+    const wrong = { email: 'dono@exemplo.com', password: 'uma senha errada' };
+    const signIn = (ip: string) =>
+      request(app.getHttpServer())
+        .post('/auth/sign-in')
+        .set('X-Forwarded-For', ip)
+        .send(wrong);
+
+    for (let attempt = 1; attempt <= 5; attempt++) {
+      await signIn('203.0.113.10').expect(401);
+    }
+    await signIn('203.0.113.10').expect(429);
+
+    // Another visitor, behind the same proxy, still has its five tries.
+    await signIn('203.0.113.20').expect(401);
+  });
 });

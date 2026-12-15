@@ -1,0 +1,6 @@
+# The reverse proxy in front of the API (compose.prod.yaml). localhost has no
+# public certificate: Caddy signs one with its own local authority.
+https://localhost:8443 {
+	tls internal
+	reverse_proxy api:3000
+}
