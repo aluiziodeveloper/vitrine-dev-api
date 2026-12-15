@@ -7,3 +7,14 @@ function normalize(text: string): string {
 export function provesRequirement(projectText: string, requirement: string) {
   return normalize(projectText).includes(normalize(requirement.trim()));
 }
+
+/**
+ * The job description, one sentence at a time. The model reads each alone,
+ * so an order hidden in one sentence cannot erase the requirements of another.
+ */
+export function splitSentences(text: string): string[] {
+  return text
+    .split(/(?<=[.!?])\s+|\n+/)
+    .map((sentence) => sentence.trim())
+    .filter((sentence) => sentence.length > 0);
+}
