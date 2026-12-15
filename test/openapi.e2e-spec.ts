@@ -84,6 +84,7 @@ describe('OpenAPI (e2e)', () => {
       'GET /',
       'GET /portfolio/projects',
       'GET /portfolio/projects/{slug}',
+      'GET /portfolio/search',
       'POST /auth/sign-in',
       'POST /contact-messages',
     ]);

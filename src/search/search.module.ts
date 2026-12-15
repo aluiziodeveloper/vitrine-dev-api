@@ -3,10 +3,18 @@ import { PrismaModule } from '../prisma/prisma.module.js';
 import { EmbeddingsService } from './embeddings.service.js';
 import { ProjectIndexListener } from './project-index.listener.js';
 import { ProjectIndexer } from './project-indexer.service.js';
+import { SearchController } from './search.controller.js';
+import { SearchService } from './search.service.js';
 
 @Module({
   imports: [PrismaModule],
-  providers: [EmbeddingsService, ProjectIndexer, ProjectIndexListener],
-  exports: [EmbeddingsService, ProjectIndexer],
+  controllers: [SearchController],
+  providers: [
+    EmbeddingsService,
+    ProjectIndexer,
+    ProjectIndexListener,
+    SearchService,
+  ],
+  exports: [EmbeddingsService, ProjectIndexer, SearchService],
 })
 export class SearchModule {}

@@ -20,3 +20,12 @@ GET {{baseUrl}}/portfolio/projects/vitrine-dev
 
 ### Tenta pedir mais de 50 projetos por página (400)
 GET {{baseUrl}}/portfolio/projects?pageSize=51
+
+### Busca por significado: os projetos mais perto de "app de celular"
+GET {{baseUrl}}/portfolio/search?q=app de celular
+
+### A mesma busca, só os 2 mais perto
+GET {{baseUrl}}/portfolio/search?q=app de celular&limit=2
+
+### Busca sem texto (400)
+GET {{baseUrl}}/portfolio/search?q=
