@@ -2,5 +2,17 @@
 # public certificate: Caddy signs one with its own local authority.
 https://localhost:8443 {
 	tls internal
-	reverse_proxy api:3000
+
+	# A file of the portfolio site goes to the site; everything else, to the API.
+	root * /srv/site
+	@site file {path} {path}/index.html
+	handle @site {
+		# Never the dotfiles: the .git of the clone has its history and its remote.
+		file_server {
+			hide .*
+		}
+	}
+	handle {
+		reverse_proxy api:3000
+	}
 }
