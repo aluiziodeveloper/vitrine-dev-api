@@ -1,6 +1,6 @@
 # 0009. IA local com Ollama
 
-- **Status:** aceita
+- **Status:** aceita; o limite de produção é atualizado pela [0014](0014-producao-com-docker.md)
 - **Data:** 2026-12-05
 
 ## Contexto
