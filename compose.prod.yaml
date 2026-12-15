@@ -1,4 +1,4 @@
-# Production: the API built from the Dockerfile, PostgreSQL and Ollama.
+# Production: Caddy in front of the API built from the Dockerfile, PostgreSQL and Ollama.
 #   docker compose -f compose.prod.yaml --env-file .env.production up -d --build
 name: vitrine-producao
 
@@ -9,6 +9,20 @@ x-ai: &ai
   AI_EMBEDDING_MODEL: ${AI_EMBEDDING_MODEL:-embeddinggemma}
 
 services:
+  proxy:
+    image: caddy:2.11.9-alpine
+    ports:
+      - '8443:8443'
+    volumes:
+      - ./Caddyfile:/etc/caddy/Caddyfile:ro
+      # The local authority and the certificates: kept, or the browser would see a new authority on every start.
+      - caddy-data:/data
+      - caddy-config:/config
+    depends_on:
+      api:
+        condition: service_healthy
+    restart: unless-stopped
+
   api:
     build: .
     environment:
@@ -17,11 +31,12 @@ services:
       JWT_SECRET: ${JWT_SECRET:?set it in .env.production}
       CORS_ORIGIN: ${CORS_ORIGIN:?set it in .env.production}
       OLLAMA_URL: http://ollama:11434/v1
+      # One proxy in front: Caddy. The Throttler counts each visitor by X-Forwarded-For.
+      TRUST_PROXY: '1'
       # Read only by the script that creates the owner (dist/scripts/create-owner.js).
       OWNER_EMAIL: ${OWNER_EMAIL:-}
       OWNER_PASSWORD: ${OWNER_PASSWORD:-}
-    ports:
-      - '8080:3000'
+    # No ports: the visitors come in through the proxy.
     depends_on:
       db:
         condition: service_healthy
@@ -74,3 +89,5 @@ services:
 volumes:
   db-data:
   ollama-models:
+  caddy-data:
+  caddy-config:
