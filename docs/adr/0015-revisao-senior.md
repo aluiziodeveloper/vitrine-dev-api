@@ -5,7 +5,7 @@
 
 ## Contexto
 
-No fim do módulo 14, a Vitrine estava completa e verde: 179 testes unitários, 100 de ponta a ponta, CI, imagem publicada e produção com HTTPS. Uma revisão de ponta a ponta, com o olhar de quem mantém um sistema e não só de quem o constrói, procurou o que funcionava apenas no caminho feliz: entradas grandes, chamadas por outro caminho, desligamento no meio do trabalho, rotas sem teste e a cadeia de fornecimento (dependências, actions e imagem). Cada achado só virou correção depois de reproduzido; dois não se confirmaram e ficaram como teste de guarda.
+No fim do módulo 14, a Vitrine estava completa e verde: 179 testes unitários, 100 de ponta a ponta, CI, imagem publicada e produção com HTTPS. Uma revisão de ponta a ponta, com o olhar de quem mantém um sistema e não só de quem o constrói, procurou o que funcionava apenas no caminho feliz: entradas grandes, chamadas por outro caminho, desligamento no meio do trabalho, rotas sem teste e a cadeia de fornecimento (dependências, actions e imagem). Cada achado só virou correção depois de reproduzido. Três suspeitas não se confirmaram: o Prisma falhando no desligamento (o teste ficou como guarda), schemas de resposta sem `strictObject` (já eram estritos) e o dublê do 404 nos testes de tecnologias (ele testa uma corrida real entre a leitura e o `delete`, e ficou).
 
 ## Decisão
 
