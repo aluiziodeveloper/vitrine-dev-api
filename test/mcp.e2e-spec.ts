@@ -1,8 +1,9 @@
 import type { Client } from '@modelcontextprotocol/client';
-import { INestApplication } from '@nestjs/common';
+import { INestApplication, ServiceUnavailableException } from '@nestjs/common';
 import { connectMcpClient } from '@nestjs/mcp/testing';
 import request from 'supertest';
 import { App } from 'supertest/types.js';
+import { AiAvailableGuard } from './../src/ai/ai-available.guard.js';
 import { PrismaService } from './../src/prisma/prisma.service.js';
 import { signInAsOwner } from './owner.js';
 import { createE2eApp } from './e2e-app.js';
@@ -92,6 +93,39 @@ describe('MCP server (e2e)', () => {
     expect(result.text).toContain(
       'query: Too small: expected string to have >=2 characters',
     );
+  });
+
+  it('limits search-projects to 10 calls a minute, as GET /portfolio/search', async () => {
+    for (let i = 0; i < 10; i++) {
+      const result = await call('search-projects', { query: 'clima' });
+      expect(result.isError).toBeFalsy();
+    }
+
+    const result = await call('search-projects', { query: 'clima' });
+
+    expect(result.isError).toBe(true);
+    expect(result.text).toContain('Too many requests');
+  });
+
+  it('answers that the AI is off, as the HTTP routes do (RN09)', async () => {
+    await client.close();
+    await app.close();
+    // The guard as it answers with AI_MODEL=off: the env is read once, at startup.
+    app = await createE2eApp((builder) =>
+      builder.overrideGuard(AiAvailableGuard).useValue({
+        canActivate: () => {
+          throw new ServiceUnavailableException(
+            'AI is turned off on this server',
+          );
+        },
+      }),
+    );
+    client = await connectMcpClient(app);
+
+    const result = await call('search-projects', { query: 'clima' });
+
+    expect(result.isError).toBe(true);
+    expect(result.text).toContain('AI is turned off on this server');
   });
 
   it('serves the endpoint without a token', async () => {

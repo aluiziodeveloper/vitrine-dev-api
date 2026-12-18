@@ -1,8 +1,10 @@
 import { AgentFunction } from '@nestjs/ai';
 import { Public } from '@nestjs/authentication';
-import { Injectable } from '@nestjs/common';
+import { Injectable, UseGuards } from '@nestjs/common';
 import { Tool } from '@nestjs/mcp';
+import { Throttle } from '@nestjs/throttler';
 import { z } from 'zod';
+import { AiAvailableGuard } from '../ai/ai-available.guard.js';
 import { PrismaService } from '../prisma/prisma.service.js';
 import { SearchService } from './search.service.js';
 
@@ -68,8 +70,12 @@ export class PortfolioTools {
     private readonly searchService: SearchService,
   ) {}
 
+  // The same rules as GET /portfolio/search: the AI has to be on (RN09), and
+  // each search calls the model, so 10 per minute (RNF03).
   @AgentFunction(searchProjects)
   @Tool({ ...searchProjects, ...readOnly })
+  @UseGuards(AiAvailableGuard)
+  @Throttle({ default: { limit: 10, ttl: 60_000 } })
   async search({
     query,
   }: z.infer<typeof searchProjectsInput>): Promise<PortfolioProject[]> {

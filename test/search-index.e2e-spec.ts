@@ -21,6 +21,12 @@ describe('Search index (e2e)', () => {
     return row.indexed;
   }
 
+  async function vectorOf(id: string): Promise<string> {
+    const [row] = await prisma.$queryRaw<{ vector: string }[]>`
+      SELECT embedding::text AS vector FROM projects WHERE id = ${id}::uuid`;
+    return row.vector;
+  }
+
   beforeEach(async () => {
     app = await createE2eApp();
     owner = await signInAsOwner(app);
@@ -69,6 +75,20 @@ describe('Search index (e2e)', () => {
 
     await vi.waitFor(async () =>
       expect(await isIndexed(PUBLISHED_ID)).toBe(false),
+    );
+  });
+
+  it('indexes the projects of a technology again when it is deleted', async () => {
+    await owner.post(`/projects/${DRAFT_ID}/publish`).expect(200);
+    await vi.waitFor(async () => expect(await isIndexed(DRAFT_ID)).toBe(true));
+    const before = await vectorOf(DRAFT_ID);
+
+    await owner.delete(`/technologies/${NESTJS_ID}`).expect(204);
+
+    // The text of the project lost "NestJS": its vector has to follow.
+    await vi.waitFor(
+      async () => expect(await vectorOf(DRAFT_ID)).not.toBe(before),
+      { timeout: 5000 },
     );
   });
 
