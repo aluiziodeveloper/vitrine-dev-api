@@ -1,6 +1,6 @@
 # 0014. Produção com Docker
 
-- **Status:** aceita
+- **Status:** aceita; a rede, os logs, a memória e o backup são atualizados pela [0015](0015-revisao-senior.md)
 - **Data:** 2026-12-15
 
 ## Contexto

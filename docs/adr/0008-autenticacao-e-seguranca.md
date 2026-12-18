@@ -1,6 +1,6 @@
 # 0008. Autenticação e segurança
 
-- **Status:** aceita; o limite de produção é atualizado pela [0014](0014-producao-com-docker.md)
+- **Status:** aceita; o limite de produção é atualizado pela [0014](0014-producao-com-docker.md); o log do 401 e do 429 é atualizado pela [0015](0015-revisao-senior.md)
 - **Data:** 2026-12-03
 
 ## Contexto

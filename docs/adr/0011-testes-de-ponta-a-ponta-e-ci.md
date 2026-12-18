@@ -1,6 +1,6 @@
 # 0011. Testes de ponta a ponta e CI
 
-- **Status:** aceita
+- **Status:** aceita; a CI é atualizada pela [0015](0015-revisao-senior.md)
 - **Data:** 2026-12-05
 
 ## Contexto
