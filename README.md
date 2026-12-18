@@ -156,6 +156,7 @@ Cada decisão importante tem um registro em [`docs/adr`](docs/adr), com o contex
 | [0012](docs/adr/0012-busca-semantica-e-rag.md) | Busca semântica e RAG |
 | [0013](docs/adr/0013-agentes-ferramentas-e-mcp.md) | Agentes, ferramentas e MCP |
 | [0014](docs/adr/0014-producao-com-docker.md) | Produção com Docker |
+| [0015](docs/adr/0015-revisao-senior.md) | Revisão sênior |
 
 ## O que eu aprendi
 

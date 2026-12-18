@@ -1,6 +1,6 @@
 # 0007. Erros, interceptors e middleware
 
-- **Status:** aceita
+- **Status:** aceita; o log de acesso é atualizado pela [0015](0015-revisao-senior.md)
 - **Data:** 2026-12-02
 
 ## Contexto

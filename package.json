@@ -1,6 +1,6 @@
 {
   "name": "vitrine-dev-api",
-  "version": "0.0.1",
+  "version": "1.0.0",
   "description": "The API of a developer portfolio: projects, contact and a local AI assistant. NestJS, Prisma, PostgreSQL with pgvector and Ollama.",
   "author": "Aluizio Developer",
   "private": true,
