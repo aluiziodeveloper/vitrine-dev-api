@@ -22,7 +22,7 @@ No fim do módulo 14, a Vitrine estava completa e verde: 179 testes unitários, 
 - **Atualiza o ADR 0007:** o log de acesso é do `AccessLogMiddleware`, não mais do `ResponseTimeInterceptor`, e registra também as respostas que não chegam a um controller.
 - **Atualiza o ADR 0008:** o 401 e o 429 aparecem no log, com o `requestId`.
 - **Atualiza o ADR 0011:** a CI ganhou auditoria, CodeQL, job de publicação separado, proveniência e Dependabot.
-- **Atualiza o ADR 0013:** a vaga tem teto de 30 frases, o que limita o custo de uma chamada por frase; e cada chamada de ferramenta MCP conta no limite.
+- **Atualiza o ADR 0013:** a vaga tem teto de 30 frases, o que limita o custo de uma chamada por frase; e cada chamada de ferramenta pelo `POST /mcp` conta no limite (as chamadas pelo stdio e as funções do agente ficam de fora).
 - **Atualiza o ADR 0014:** rede interna, logs com rotação, memória do Ollama limitada e backup conferido, com retenção.
 - O `effect` que o Prisma 7.10.1 traz tinha uma falha alta de ReDoS (GHSA-7589-6fvf-x4pw); a única saída que o npm sugeria era voltar ao Prisma 6.12.0. O `overrides` fixa o `effect` 3.22.6, que corrige a falha, e o Prisma gerou o cliente e leu as migrations com ele. O `overrides` sai quando o Prisma trouxer uma versão corrigida.
 - O `@nestjs/mau`, que o projeto não usava, saiu com 49 pacotes e levou 5 das 7 falhas da auditoria completa, entre elas as 2 altas (no `undici`). O `npm audit fix` sugerido depois piorava o quadro (de 2 falhas baixas para 2 altas, no `minimatch` da Nest CLI) e não foi aplicado; as 2 baixas, só de desenvolvimento, ficaram.
