@@ -10,6 +10,8 @@ import { provesRequirement, splitSentences } from './requirement-match.js';
 export const CANDIDATES_PER_REQUIREMENT = 3;
 // A cap on both model calls: a short list and two sentences need far less.
 export const MAX_OUTPUT_TOKENS = 300;
+// One search per requirement: the cap bounds what one job can cost.
+export const MAX_REQUIREMENTS = 20;
 
 const extractInstructions = [
   'Você lê um trecho da descrição de uma vaga de emprego para desenvolvedores.',
@@ -57,6 +59,11 @@ export class JobMatchService {
     if (names.length === 0) {
       throw new UnprocessableEntityException(
         'No requirement found in the job description',
+      );
+    }
+    if (names.length > MAX_REQUIREMENTS) {
+      throw new UnprocessableEntityException(
+        `The job description has ${names.length} requirements; the limit is ${MAX_REQUIREMENTS}`,
       );
     }
 

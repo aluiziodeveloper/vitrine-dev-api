@@ -18,6 +18,22 @@ describe('provesRequirement', () => {
     expect(provesRequirement(text, 'Kafka')).toBe(false);
     expect(provesRequirement(text, 'mensageria')).toBe(false);
   });
+
+  it('does not take a piece of a word for the requirement', () => {
+    expect(provesRequirement('Login com o Google.', 'Go')).toBe(false);
+    expect(provesRequirement('Um chat escalável.', 'Scala')).toBe(false);
+    expect(provesRequirement('Tecnologias: JavaScript.', 'Java')).toBe(false);
+  });
+
+  it('finds a requirement with symbols or more than one word', () => {
+    expect(provesRequirement('Tecnologias: Node.js, Express.', 'node.js')).toBe(
+      true,
+    );
+    expect(
+      provesRequirement('Com testes automatizados.', 'testes automatizados'),
+    ).toBe(true);
+    expect(provesRequirement('Feito em Go.', 'Go')).toBe(true);
+  });
 });
 
 describe('splitSentences', () => {

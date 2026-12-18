@@ -3,9 +3,23 @@ function normalize(text: string): string {
   return text.normalize('NFD').replace(/\p{M}/gu, '').toLowerCase();
 }
 
-/** Whether the project's text names the requirement: the evidence the code accepts. */
+// Any character a regular expression gives a meaning to, so "node.js" or "c++" is plain text.
+function escapeRegExp(text: string): string {
+  return text.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+}
+
+/**
+ * Whether the project's text names the requirement: the evidence the code accepts.
+ * Whole words only: "Go" is not in "Google", nor "Scala" in "escalável".
+ */
 export function provesRequirement(projectText: string, requirement: string) {
-  return normalize(projectText).includes(normalize(requirement.trim()));
+  const term = escapeRegExp(normalize(requirement.trim()));
+  // No letter or digit right before or after the term.
+  const wholeWord = new RegExp(
+    `(?<![\\p{L}\\p{N}])${term}(?![\\p{L}\\p{N}])`,
+    'u',
+  );
+  return wholeWord.test(normalize(projectText));
 }
 
 /**
