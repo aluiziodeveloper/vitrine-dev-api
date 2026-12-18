@@ -11,6 +11,10 @@ updates:
       prefix: build
       include: scope
     groups:
+      # vitest and its coverage plugin go together, majors included: one
+      # without the other breaks npm ci (both PRs of vitest 5 failed apart).
+      vitest:
+        patterns: ['vitest', '@vitest/*']
       production:
         dependency-type: production
         update-types: [minor, patch]
