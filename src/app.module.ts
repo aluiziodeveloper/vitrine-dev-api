@@ -12,8 +12,6 @@ import { McpModule } from '@nestjs/mcp';
 import { ApiExcludeController } from '@nestjs/swagger';
 import { APP_FILTER, APP_GUARD, APP_PIPE } from '@nestjs/core';
 import { ThrottlerModule } from '@nestjs/throttler';
-import { AppController } from './app.controller.js';
-import { AppService } from './app.service.js';
 import { validateEnv } from './config/env.js';
 import { ProjectsModule } from './projects/projects.module.js';
 import { TechnologiesModule } from './technologies/technologies.module.js';
@@ -63,9 +61,7 @@ import { HttpThrottlerGuard } from './common/http-throttler.guard.js';
       decorators: [Public(), ApiExcludeController()],
     }),
   ],
-  controllers: [AppController],
   providers: [
-    AppService,
     { provide: APP_GUARD, useClass: HttpThrottlerGuard },
     { provide: APP_PIPE, useClass: StandardSchemaValidationPipe },
     { provide: APP_FILTER, useClass: ErrorResponseFilter },

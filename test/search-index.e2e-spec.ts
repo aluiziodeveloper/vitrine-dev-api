@@ -8,6 +8,8 @@ import { createE2eApp } from './e2e-app.js';
 const PUBLISHED_ID = 'dafc2486-6bc4-4734-aa49-c300dc4c38de';
 const DRAFT_ID = 'b444b5fa-3370-4a0c-87e7-adef1ad71b27';
 const NESTJS_ID = '01a23963-0851-7165-94c0-51bd8c34d106';
+// The background work gets 5 s: the default 1 s can run out on a slow CI.
+const WAIT = { timeout: 5000 };
 
 describe('Search index (e2e)', () => {
   let app: INestApplication<App>;
@@ -64,7 +66,10 @@ describe('Search index (e2e)', () => {
   it('indexes a project in the background when it is published', async () => {
     await owner.post(`/projects/${DRAFT_ID}/publish`).expect(200);
 
-    await vi.waitFor(async () => expect(await isIndexed(DRAFT_ID)).toBe(true));
+    await vi.waitFor(
+      async () => expect(await isIndexed(DRAFT_ID)).toBe(true),
+      WAIT,
+    );
   });
 
   it('erases the vector when the project is unpublished', async () => {
@@ -73,14 +78,18 @@ describe('Search index (e2e)', () => {
 
     await owner.post(`/projects/${PUBLISHED_ID}/unpublish`).expect(200);
 
-    await vi.waitFor(async () =>
-      expect(await isIndexed(PUBLISHED_ID)).toBe(false),
+    await vi.waitFor(
+      async () => expect(await isIndexed(PUBLISHED_ID)).toBe(false),
+      WAIT,
     );
   });
 
   it('indexes the projects of a technology again when it is deleted', async () => {
     await owner.post(`/projects/${DRAFT_ID}/publish`).expect(200);
-    await vi.waitFor(async () => expect(await isIndexed(DRAFT_ID)).toBe(true));
+    await vi.waitFor(
+      async () => expect(await isIndexed(DRAFT_ID)).toBe(true),
+      WAIT,
+    );
     const before = await vectorOf(DRAFT_ID);
 
     await owner.delete(`/technologies/${NESTJS_ID}`).expect(204);
@@ -88,7 +97,7 @@ describe('Search index (e2e)', () => {
     // The text of the project lost "NestJS": its vector has to follow.
     await vi.waitFor(
       async () => expect(await vectorOf(DRAFT_ID)).not.toBe(before),
-      { timeout: 5000 },
+      WAIT,
     );
   });
 

@@ -16,7 +16,7 @@ describe('Request id (e2e)', () => {
 
   it('answers with the id the client sent', async () => {
     const response = await request(app.getHttpServer())
-      .get('/')
+      .get('/health')
       .set('X-Request-Id', 'pedido-123')
       .expect(200);
 
@@ -24,7 +24,9 @@ describe('Request id (e2e)', () => {
   });
 
   it('creates an id when the client sends none', async () => {
-    const response = await request(app.getHttpServer()).get('/').expect(200);
+    const response = await request(app.getHttpServer())
+      .get('/health')
+      .expect(200);
 
     expect(response.headers['x-request-id']).toMatch(/^[0-9a-f-]{36}$/);
   });

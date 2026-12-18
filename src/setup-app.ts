@@ -12,7 +12,11 @@ export function setupApp(app: NestExpressApplication): void {
   // counts each visitor apart, and not everyone as the proxy.
   app.set('trust proxy', config.get('TRUST_PROXY', { infer: true }));
   app.use(helmet());
-  app.enableCors({ origin: config.get('CORS_ORIGIN', { infer: true }) });
+  app.enableCors({
+    origin: config.get('CORS_ORIGIN', { infer: true }),
+    // The headers the site's JavaScript may read; the browser hides the others.
+    exposedHeaders: ['Location', 'Retry-After', 'X-Request-Id'],
+  });
   SwaggerModule.setup('docs', app, createOpenApiDocument(app), {
     // The token typed in Authorize survives a reload of the page.
     swaggerOptions: { persistAuthorization: true },

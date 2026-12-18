@@ -41,6 +41,18 @@ describe('Security (e2e)', () => {
     expect(response.headers['access-control-allow-methods']).toContain('POST');
   });
 
+  it('lets the site read the headers it needs from an answer', async () => {
+    const response = await request(app.getHttpServer())
+      .get('/portfolio/projects')
+      .set('Origin', site)
+      .expect(200);
+
+    // Without this, the browser hides them from the site's JavaScript.
+    expect(response.headers['access-control-expose-headers']).toBe(
+      'Location,Retry-After,X-Request-Id',
+    );
+  });
+
   it('names only the site, whoever asks', async () => {
     const response = await request(app.getHttpServer())
       .get('/portfolio/projects')
@@ -52,7 +64,9 @@ describe('Security (e2e)', () => {
   });
 
   it('sends security headers and hides the framework', async () => {
-    const response = await request(app.getHttpServer()).get('/').expect(200);
+    const response = await request(app.getHttpServer())
+      .get('/health')
+      .expect(200);
 
     expect(response.headers['x-content-type-options']).toBe('nosniff');
     expect(response.headers['x-powered-by']).toBeUndefined();
