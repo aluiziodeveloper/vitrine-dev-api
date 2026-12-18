@@ -10,7 +10,7 @@ import { ConfigModule, ConfigService } from '@nestjs/config';
 import { EventEmitterModule } from '@nestjs/event-emitter';
 import { McpModule } from '@nestjs/mcp';
 import { ApiExcludeController } from '@nestjs/swagger';
-import { APP_FILTER, APP_GUARD, APP_INTERCEPTOR, APP_PIPE } from '@nestjs/core';
+import { APP_FILTER, APP_GUARD, APP_PIPE } from '@nestjs/core';
 import { ThrottlerModule } from '@nestjs/throttler';
 import { AppController } from './app.controller.js';
 import { AppService } from './app.service.js';
@@ -19,7 +19,7 @@ import { ProjectsModule } from './projects/projects.module.js';
 import { TechnologiesModule } from './technologies/technologies.module.js';
 import { ContactModule } from './contact/contact.module.js';
 import { ErrorResponseFilter } from './common/error-response.filter.js';
-import { ResponseTimeInterceptor } from './common/response-time.interceptor.js';
+import { AccessLogMiddleware } from './common/access-log.middleware.js';
 import { RequestIdMiddleware } from './common/request-id.middleware.js';
 import { UsersModule } from './users/users.module.js';
 import { AuthModule } from './auth/auth.module.js';
@@ -69,11 +69,11 @@ import { HttpThrottlerGuard } from './common/http-throttler.guard.js';
     { provide: APP_GUARD, useClass: HttpThrottlerGuard },
     { provide: APP_PIPE, useClass: StandardSchemaValidationPipe },
     { provide: APP_FILTER, useClass: ErrorResponseFilter },
-    { provide: APP_INTERCEPTOR, useClass: ResponseTimeInterceptor },
   ],
 })
 export class AppModule implements NestModule {
   configure(consumer: MiddlewareConsumer) {
-    consumer.apply(RequestIdMiddleware).forRoutes('*');
+    // The id first: the access log writes it.
+    consumer.apply(RequestIdMiddleware, AccessLogMiddleware).forRoutes('*');
   }
 }
