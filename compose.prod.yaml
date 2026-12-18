@@ -8,8 +8,17 @@ x-ai: &ai
   AI_ASSISTANT_MODEL: ${AI_ASSISTANT_MODEL:-qwen3:4b-instruct}
   AI_EMBEDDING_MODEL: ${AI_EMBEDDING_MODEL:-embeddinggemma}
 
+# Every service keeps at most 3 log files of 10 MB: the disk never fills with logs.
+x-logging: &logging
+  logging:
+    driver: json-file
+    options:
+      max-size: 10m
+      max-file: '3'
+
 services:
   proxy:
+    <<: *logging
     image: caddy:2.11.9-alpine
     ports:
       - '8443:8443'
@@ -20,12 +29,15 @@ services:
       # The local authority and the certificates: kept, or the browser would see a new authority on every start.
       - caddy-data:/data
       - caddy-config:/config
+    # The proxy reaches only the API: never the database or the models.
+    networks: [front]
     depends_on:
       api:
         condition: service_healthy
     restart: unless-stopped
 
   api:
+    <<: *logging
     # The image the CI published to the GitHub Container Registry (14-09): the one that passed the checks.
     image: ${API_IMAGE:?set it in .env.production}
     environment:
@@ -40,6 +52,7 @@ services:
       OWNER_EMAIL: ${OWNER_EMAIL:-}
       OWNER_PASSWORD: ${OWNER_PASSWORD:-}
     # No ports: the visitors come in through the proxy.
+    networks: [front, back, ai]
     depends_on:
       db:
         condition: service_healthy
@@ -48,6 +61,7 @@ services:
     restart: unless-stopped
 
   db:
+    <<: *logging
     image: pgvector/pgvector:1.0.0-pg18
     environment:
       POSTGRES_USER: vitrine
@@ -56,6 +70,8 @@ services:
     # No ports: only the services of this compose reach the database.
     volumes:
       - db-data:/var/lib/postgresql
+    # Only the API reaches it, and it reaches nothing: an internal network has no way out.
+    networks: [back]
     healthcheck:
       test: ['CMD-SHELL', 'pg_isready -U vitrine -d vitrine']
       interval: 2s
@@ -64,9 +80,16 @@ services:
     restart: unless-stopped
 
   ollama:
+    <<: *logging
     image: ollama/ollama:0.40.19
     volumes:
       - ollama-models:/root/.ollama
+    # Measured (15-07): the three models answer within 6 GB, and within 4 GB too,
+    # with the cache of the model files under pressure. Without a limit, the
+    # models take the memory the database and the API need.
+    mem_limit: ${OLLAMA_MEMORY:-6g}
+    # The AI network goes out to the internet: Ollama downloads the models.
+    networks: [ai]
     healthcheck:
       test: ['CMD', 'ollama', 'list']
       interval: 5s
@@ -76,6 +99,7 @@ services:
 
   # Downloads the models into the volume (only the first time) and exits.
   models:
+    <<: *logging
     image: ollama/ollama:0.40.19
     environment:
       <<: *ai
@@ -85,9 +109,16 @@ services:
       - |
         if [ "$$AI_MODEL" = off ] || [ "$$AI_MODEL" = fake ]; then exit 0; fi
         ollama pull "$$AI_MODEL" && ollama pull "$$AI_ASSISTANT_MODEL" && ollama pull "$$AI_EMBEDDING_MODEL"
+    networks: [ai]
     depends_on:
       ollama:
         condition: service_healthy
+
+networks:
+  front:
+  back:
+    internal: true
+  ai:
 
 volumes:
   db-data:

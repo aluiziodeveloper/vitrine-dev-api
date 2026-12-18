@@ -3,10 +3,22 @@
 https://localhost:8443 {
 	tls internal
 
+	# Says nothing about the server to whoever asks.
+	header -Server
+
 	# A file of the portfolio site goes to the site; everything else, to the API.
 	root * /srv/site
 	@site file {path} {path}/index.html
 	handle @site {
+		# The API already sends these with helmet (module 08); the site gets its own.
+		header {
+			# Only scripts, styles and requests of this address: an injected
+			# <script> from another site does not run.
+			Content-Security-Policy "default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data:; connect-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'none'"
+			X-Content-Type-Options nosniff
+			Referrer-Policy strict-origin-when-cross-origin
+			# Strict-Transport-Security comes with the responses of the API (helmet).
+		}
 		# Never the dotfiles: the .git of the clone has its history and its remote.
 		file_server {
 			hide .*
