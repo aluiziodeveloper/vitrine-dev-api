@@ -171,6 +171,29 @@ describe('JobMatchService', () => {
     expect(result.fit).toBe(50);
   });
 
+  it('refuses a job with more requirements than the limit, before searching them', async () => {
+    // Seven new requirements in each of the three sentences: 21 in all.
+    let call = 0;
+    model = new FakeModel(() => {
+      call++;
+      return {
+        object: {
+          requirements: Array.from({ length: 7 }, (_, i) => `T${call}.${i}`),
+        },
+      };
+    });
+    service = await createService();
+
+    await expect(
+      service.match('Requisitos: A. Desejável: B. Diferencial: C.'),
+    ).rejects.toThrow(
+      new UnprocessableEntityException(
+        'The job description has 21 requirements; the limit is 20',
+      ),
+    );
+    expect(searched).toEqual([]);
+  });
+
   it('reads the job one sentence at a time, so one sentence cannot erase another (RN15)', async () => {
     const asked: string[] = [];
     model = new FakeModel((call) => {

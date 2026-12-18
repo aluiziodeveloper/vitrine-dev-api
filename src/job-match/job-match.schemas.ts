@@ -1,4 +1,5 @@
 import { z } from 'zod';
+import { splitSentences } from './requirement-match.js';
 
 // What the free agent must answer: the evidence, what is missing, a score
 // and a summary. Every field comes from the model.
@@ -33,8 +34,25 @@ export type AgentJobMatch = z.infer<typeof agentJobMatchSchema>;
 // The controlled flow (RN14): the model only lists the requirements and writes
 // the summary. The evidence and the score come from the code.
 
+// One model call per sentence (RN15): the cap bounds what one job can cost.
+export const MAX_SENTENCES = 30;
+
 export const jobMatchRequestSchema = z.strictObject({
-  description: z.string().trim().min(50).max(4000),
+  description: z
+    .string()
+    .trim()
+    .min(50)
+    .max(4000)
+    .check((ctx) => {
+      const sentences = splitSentences(ctx.value).length;
+      if (sentences > MAX_SENTENCES) {
+        ctx.issues.push({
+          code: 'custom',
+          input: ctx.value,
+          message: `The job description has ${sentences} sentences; the limit is ${MAX_SENTENCES}`,
+        });
+      }
+    }),
 });
 
 export type JobMatchRequest = z.infer<typeof jobMatchRequestSchema>;

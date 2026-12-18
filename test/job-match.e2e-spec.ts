@@ -82,6 +82,14 @@ describe('Job match (e2e)', () => {
     ]);
   });
 
+  it('refuses a description with more than 30 sentences, before calling the model', async () => {
+    const response = await match(job + '\nok.'.repeat(30)).expect(400);
+
+    expect(response.body.details).toEqual([
+      'description: The job description has 32 sentences; the limit is 30',
+    ]);
+  });
+
   it('answers 429 after 3 jobs in the same minute', async () => {
     for (let i = 0; i < 3; i++) {
       await match(job).expect(200);
