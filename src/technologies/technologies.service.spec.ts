@@ -1,4 +1,5 @@
 import { ConflictException, NotFoundException } from '@nestjs/common';
+import { EventEmitter2 } from '@nestjs/event-emitter';
 import { Test, TestingModule } from '@nestjs/testing';
 import { PrismaService } from '../prisma/prisma.service.js';
 import { FakePrismaService } from '../prisma/prisma.service.fake.js';
@@ -23,6 +24,7 @@ describe('TechnologiesService', () => {
     const module: TestingModule = await Test.createTestingModule({
       providers: [
         TechnologiesService,
+        EventEmitter2,
         { provide: PrismaService, useValue: prisma },
       ],
     }).compile();

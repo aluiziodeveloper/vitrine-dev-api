@@ -1,3 +1,4 @@
+import { EventEmitter2 } from '@nestjs/event-emitter';
 import { Test, TestingModule } from '@nestjs/testing';
 import { PrismaService } from '../prisma/prisma.service.js';
 import { FakePrismaService } from '../prisma/prisma.service.fake.js';
@@ -12,6 +13,7 @@ describe('TechnologiesController', () => {
       controllers: [TechnologiesController],
       providers: [
         TechnologiesService,
+        EventEmitter2,
         { provide: PrismaService, useValue: new FakePrismaService() },
       ],
     }).compile();

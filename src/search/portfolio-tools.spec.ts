@@ -1,5 +1,6 @@
 import { AiModule, AiService } from '@nestjs/ai';
 import { FakeModel } from '@nestjs/ai/testing';
+import { ConfigService } from '@nestjs/config';
 import { Test } from '@nestjs/testing';
 import { PrismaService } from '../prisma/prisma.service.js';
 import { FakePrismaService } from '../prisma/prisma.service.fake.js';
@@ -84,6 +85,11 @@ describe('PortfolioTools', () => {
       providers: [
         PortfolioTools,
         { provide: PrismaService, useValue: prisma },
+        // The AiAvailableGuard of search-projects reads it.
+        {
+          provide: ConfigService,
+          useValue: new ConfigService({ AI_MODEL: 'fake' }),
+        },
         {
           provide: SearchService,
           useValue: {
