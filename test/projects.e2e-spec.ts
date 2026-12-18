@@ -1,6 +1,7 @@
 import { INestApplication } from '@nestjs/common';
 import request from 'supertest';
 import { App } from 'supertest/types.js';
+import { errorResponseSchema } from './../src/common/error-response.schemas.js';
 import { pageSchema } from './../src/common/pagination.js';
 import { PrismaService } from './../src/prisma/prisma.service.js';
 import { projectSchema } from './../src/projects/project.schemas.js';
@@ -85,6 +86,17 @@ describe('Projects (e2e)', () => {
         published: false,
       });
       expect(response.headers.location).toBe(`/projects/${response.body.id}`);
+      projectSchema.parse(response.body);
+    });
+
+    it('gives a repeated title the next free slug', async () => {
+      await owner.post('/projects').send({ title: 'Blog Pessoal' }).expect(201);
+      const second = await owner
+        .post('/projects')
+        .send({ title: 'Blog pessoal' })
+        .expect(201);
+
+      expect(second.body.slug).toBe('blog-pessoal-2');
     });
 
     it('rejects a project without a title', async () => {
@@ -168,10 +180,32 @@ describe('Projects (e2e)', () => {
         path: '/projects/nao-existe',
         requestId: 'pedido-123',
       });
+      // The id the client sent is in the body: the contract has to accept it.
+      errorResponseSchema.parse(response.body);
+    });
+
+    it('answers the project, as the document describes', async () => {
+      const response = await owner.get(`/projects/${PUBLISHED_ID}`).expect(200);
+
+      expect(projectSchema.parse(response.body).slug).toBe('api-de-tarefas');
     });
 
     it('responds 404 for an unknown project', async () => {
-      await owner.get(`/projects/${UNKNOWN_ID}`).expect(404);
+      const response = await owner.get(`/projects/${UNKNOWN_ID}`).expect(404);
+
+      errorResponseSchema.parse(response.body);
+    });
+  });
+
+  describe('DELETE /projects/:id', () => {
+    it('removes the project, and then it is gone', async () => {
+      await owner.delete(`/projects/${DRAFT_ID}`).expect(204);
+
+      await owner.get(`/projects/${DRAFT_ID}`).expect(404);
+    });
+
+    it('responds 404 for an unknown project', async () => {
+      await owner.delete(`/projects/${UNKNOWN_ID}`).expect(404);
     });
   });
 
@@ -325,6 +359,21 @@ describe('Projects (e2e)', () => {
 
     it('responds 422 for a draft', async () => {
       await owner.post(`/projects/${DRAFT_ID}/feature`).expect(422);
+    });
+  });
+
+  describe('POST /projects/:id/unfeature', () => {
+    it('takes the project out of the highlight, and keeps it published', async () => {
+      await owner.post(`/projects/${PUBLISHED_ID}/feature`).expect(200);
+
+      const response = await owner
+        .post(`/projects/${PUBLISHED_ID}/unfeature`)
+        .expect(200);
+
+      expect(response.body).toMatchObject({
+        featuredAt: null,
+        published: true,
+      });
     });
   });
 });

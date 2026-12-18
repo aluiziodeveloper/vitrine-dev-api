@@ -1,4 +1,4 @@
-import { AiModule } from '@nestjs/ai';
+import { AiModule, AiService } from '@nestjs/ai';
 import { type FakeAnswer, FakeModel, providerError } from '@nestjs/ai/testing';
 import { Logger } from '@nestjs/common';
 import { Test, TestingModule } from '@nestjs/testing';
@@ -10,6 +10,7 @@ describe('ContactTriageService', () => {
   let service: ContactTriageService;
   let model: FakeModel;
   let answer: FakeAnswer;
+  let ai: AiService;
 
   beforeEach(async () => {
     answer = {
@@ -27,6 +28,7 @@ describe('ContactTriageService', () => {
     }).compile();
 
     service = module.get<ContactTriageService>(ContactTriageService);
+    ai = module.get(AiService);
     vi.spyOn(Logger.prototype, 'warn').mockImplementation(() => {});
   });
 
@@ -53,5 +55,12 @@ describe('ContactTriageService', () => {
     answer = providerError(500);
 
     await expect(service.classify(text)).resolves.toBeNull();
+  });
+
+  it('lets an error that is not from the model through: a bug must not hide', async () => {
+    const bug = new TypeError('Cannot read properties of undefined');
+    vi.spyOn(ai, 'generateObject').mockRejectedValueOnce(bug);
+
+    await expect(service.classify(text)).rejects.toBe(bug);
   });
 });

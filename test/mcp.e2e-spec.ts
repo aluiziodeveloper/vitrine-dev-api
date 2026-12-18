@@ -1,15 +1,17 @@
 import type { Client } from '@modelcontextprotocol/client';
-import { INestApplication, ServiceUnavailableException } from '@nestjs/common';
+import { INestApplication } from '@nestjs/common';
+import { ConfigService } from '@nestjs/config';
 import { connectMcpClient } from '@nestjs/mcp/testing';
 import request from 'supertest';
 import { App } from 'supertest/types.js';
 import { AiAvailableGuard } from './../src/ai/ai-available.guard.js';
 import { PrismaService } from './../src/prisma/prisma.service.js';
 import { signInAsOwner } from './owner.js';
+import type { Env } from './../src/config/env.js';
 import { createE2eApp } from './e2e-app.js';
 
 // An MCP client connected to the whole application in memory: the global guards,
-// interceptor and filter run around each tool call, as they do over HTTP.
+// pipe and filter run around each tool call, as they do over HTTP.
 describe('MCP server (e2e)', () => {
   let app: INestApplication<App>;
   let client: Client;
@@ -110,15 +112,15 @@ describe('MCP server (e2e)', () => {
   it('answers that the AI is off, as the HTTP routes do (RN09)', async () => {
     await client.close();
     await app.close();
-    // The guard as it answers with AI_MODEL=off: the env is read once, at startup.
+    // The real guard, reading AI_MODEL=off: the env is read once, at startup.
     app = await createE2eApp((builder) =>
-      builder.overrideGuard(AiAvailableGuard).useValue({
-        canActivate: () => {
-          throw new ServiceUnavailableException(
-            'AI is turned off on this server',
-          );
-        },
-      }),
+      builder
+        .overrideGuard(AiAvailableGuard)
+        .useValue(
+          new AiAvailableGuard(
+            new ConfigService<Env, true>({ AI_MODEL: 'off' }),
+          ),
+        ),
     );
     client = await connectMcpClient(app);
 

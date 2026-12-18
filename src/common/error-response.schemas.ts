@@ -1,4 +1,5 @@
 import { z } from 'zod';
+import { REQUEST_ID_PATTERN } from './request-id.middleware.js';
 
 // The body of every error (ErrorResponseFilter): it documents the 4xx and 5xx answers.
 export const errorResponseSchema = z
@@ -8,7 +9,8 @@ export const errorResponseSchema = z
     message: z.string(),
     details: z.array(z.string()).optional(),
     path: z.string(),
-    requestId: z.uuid().optional(),
+    // A UUID, or the id the client sent in X-Request-Id (RequestIdMiddleware).
+    requestId: z.string().regex(REQUEST_ID_PATTERN).optional(),
   })
   .meta({ id: 'ErrorResponse' });
 

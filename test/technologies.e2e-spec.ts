@@ -1,10 +1,13 @@
 import { INestApplication } from '@nestjs/common';
 import { App } from 'supertest/types.js';
+import { errorResponseSchema } from './../src/common/error-response.schemas.js';
 import { Prisma } from './../src/generated/prisma/client.js';
 import { PrismaService } from './../src/prisma/prisma.service.js';
 import { technologySchema } from './../src/technologies/technology.schemas.js';
 import { type OwnerRequests, signInAsOwner } from './owner.js';
 import { createE2eApp } from './e2e-app.js';
+
+const NESTJS_ID = '01a23963-0851-7165-94c0-51bd8c34d106';
 
 const prismaError = (code: string) =>
   new Prisma.PrismaClientKnownRequestError('Prisma error', {
@@ -23,7 +26,7 @@ describe('Technologies (e2e)', () => {
     const prisma = app.get(PrismaService);
     await prisma.technology.deleteMany();
     await prisma.technology.createMany({
-      data: [{ name: 'PostgreSQL' }, { name: 'NestJS' }],
+      data: [{ name: 'PostgreSQL' }, { id: NESTJS_ID, name: 'NestJS' }],
     });
   });
 
@@ -43,6 +46,16 @@ describe('Technologies (e2e)', () => {
     const response = await owner.get('/technologies').expect(200);
 
     expect(() => technologySchema.array().parse(response.body)).not.toThrow();
+  });
+
+  it('shows one technology, and 404 for an unknown id', async () => {
+    const response = await owner.get(`/technologies/${NESTJS_ID}`).expect(200);
+    expect(technologySchema.parse(response.body).name).toBe('NestJS');
+
+    const missing = await owner
+      .get('/technologies/00000000-0000-4000-8000-000000000000')
+      .expect(404);
+    errorResponseSchema.parse(missing.body);
   });
 
   it('creates a technology', async () => {

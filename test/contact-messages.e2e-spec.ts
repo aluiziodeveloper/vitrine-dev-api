@@ -1,10 +1,14 @@
 import { INestApplication } from '@nestjs/common';
 import request from 'supertest';
 import { App } from 'supertest/types.js';
+import { errorResponseSchema } from './../src/common/error-response.schemas.js';
 import { contactMessageSchema } from './../src/contact/contact-message.schemas.js';
 import { PrismaService } from './../src/prisma/prisma.service.js';
 import { type OwnerRequests, signInAsOwner } from './owner.js';
 import { createE2eApp } from './e2e-app.js';
+
+// The background work gets 5 s: the default 1 s can run out on a slow CI.
+const WAIT = { timeout: 5000 };
 
 const message = {
   name: 'Ana Souza',
@@ -95,6 +99,16 @@ describe('Contact messages (e2e)', () => {
     expect(archived.body.items[0].id).toBe(created.body.id);
   });
 
+  it('responds 404 for an unknown message, to read or to archive', async () => {
+    const unknown = '/contact-messages/00000000-0000-4000-8000-000000000000';
+
+    const read = await owner.get(unknown).expect(404);
+    const archived = await owner.post(`${unknown}/archive`).expect(404);
+
+    errorResponseSchema.parse(read.body);
+    errorResponseSchema.parse(archived.body);
+  });
+
   it('answers the visitor before the triage', async () => {
     const response = await request(app.getHttpServer())
       .post('/contact-messages')
@@ -117,7 +131,7 @@ describe('Contact messages (e2e)', () => {
         category: 'question',
         aiSummary: 'Pergunta sobre um projeto do portfólio.',
       });
-    });
+    }, WAIT);
   });
 
   it('filters the inbox by category', async () => {
@@ -129,7 +143,7 @@ describe('Contact messages (e2e)', () => {
     await vi.waitFor(async () => {
       const questions = await owner.get('/contact-messages?category=question');
       expect(questions.body.total).toBe(1);
-    });
+    }, WAIT);
     const unclassified = await owner
       .get('/contact-messages?category=unclassified')
       .expect(200);
