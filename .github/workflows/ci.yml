@@ -6,17 +6,25 @@ on:
   push:
     branches: [main]
 
+# Least privilege: each job asks only for what it uses.
 permissions:
   contents: read
 
+# A new push to a pull request cancels the run that became old.
+# On main, nothing is cancelled: every merge publishes its image.
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+# Each action is pinned by the commit of its release (the comment says which):
+# a tag can be moved, a commit cannot. Dependabot proposes the updates.
 jobs:
   checks:
     name: Checks
     runs-on: ubuntu-latest
-    # Publishing the image needs to write packages; only the push to main does it.
-    permissions:
-      contents: read
-      packages: write
+    timeout-minutes: 20
+    outputs:
+      layers: ${{ steps.layers.outputs.layers }}
     env:
       DATABASE_URL: postgresql://vitrine:vitrine@localhost:5432/vitrine
       TEST_DATABASE_URL: postgresql://vitrine:vitrine@localhost:5432/vitrine_test
@@ -39,16 +47,20 @@ jobs:
           --health-retries 20
     steps:
       - name: Check out the code
-        uses: actions/checkout@v7
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
 
       - name: Set up Node.js from .nvmrc
-        uses: actions/setup-node@v7
+        uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
           node-version-file: .nvmrc
           cache: npm
 
       - name: Install dependencies
         run: npm ci
+
+      # What goes to production has no known high or critical vulnerability.
+      - name: Audit the production dependencies
+        run: npm audit --omit=dev --audit-level=high
 
       - name: Check formatting
         run: npm run format:check
@@ -68,25 +80,23 @@ jobs:
       - name: Build
         run: npm run build
 
-      # The names of the image in the registry: latest on main, and the commit (sha-...).
-      - name: Name and label the image
-        id: meta
-        uses: docker/metadata-action@v6
-        with:
-          images: ghcr.io/${{ github.repository }}
-          tags: |
-            type=raw,value=latest,enable={{is_default_branch}}
-            type=sha
+      - name: Set up Docker Buildx
+        uses: docker/setup-buildx-action@f87e5991a6d7451dcb8d9637bfbc97413f497069 # v4.4.1
 
+      # The layers go to the GitHub Actions cache: the publish job builds from them.
       - name: Build the Docker image
-        uses: docker/build-push-action@v7
+        uses: docker/build-push-action@c3c9e263c25d99ce0380d002d59b67737d91b0dc # v7.4.0
         with:
           context: .
           load: true
-          tags: |
-            vitrine-api
-            ${{ steps.meta.outputs.tags }}
-          labels: ${{ steps.meta.outputs.labels }}
+          tags: vitrine-api
+          cache-from: type=gha
+          cache-to: type=gha,mode=max
+
+      # The fingerprint of the tested layers, for the publish job to compare.
+      - name: Record the layers of the tested image
+        id: layers
+        run: echo "layers=$(docker image inspect vitrine-api --format '{{json .RootFS.Layers}}' | jq -c . | sha256sum | cut -d' ' -f1)" >> "$GITHUB_OUTPUT"
 
       # The production compose must stay valid; the values are only for the check.
       - name: Check the production compose
@@ -104,7 +114,7 @@ jobs:
           docker run -d --name api --network host \
             -e DATABASE_URL=postgresql://vitrine:vitrine@localhost:5432/vitrine_smoke \
             -e JWT_SECRET -e CORS_ORIGIN vitrine-api
-          for attempt in $(seq 1 30); do
+          for _ in $(seq 1 30); do
             if curl -sf localhost:3000/health/ready; then
               exit 0
             fi
@@ -113,20 +123,75 @@ jobs:
           docker logs api
           exit 1
 
-      # Only an image that passed every check above, and only from main.
+  # Only from main, and only after every check passed. The only job that may
+  # write to the registry.
+  publish:
+    name: Publish
+    needs: checks
+    if: github.event_name == 'push'
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    permissions:
+      contents: read
+      packages: write
+      # The provenance: a signed record of which workflow built which image.
+      id-token: write
+      attestations: write
+    steps:
+      - name: Check out the code
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+      - name: Set up Docker Buildx
+        uses: docker/setup-buildx-action@f87e5991a6d7451dcb8d9637bfbc97413f497069 # v4.4.1
+
+      # The names of the image in the registry: latest on main, and the commit (sha-...).
+      - name: Name and label the image
+        id: meta
+        uses: docker/metadata-action@dc802804100637a589fabce1cb79ff13a1411302 # v6.2.0
+        with:
+          images: ghcr.io/${{ github.repository }}
+          tags: |
+            type=raw,value=latest,enable={{is_default_branch}}
+            type=sha
+
       - name: Log in to the GitHub Container Registry
-        if: github.event_name == 'push'
-        uses: docker/login-action@v4
+        uses: docker/login-action@8aa5831fb8d48d8f76594c7ddde61ae58019f550 # v4.8.0
         with:
           registry: ghcr.io
           username: ${{ github.actor }}
           password: ${{ secrets.GITHUB_TOKEN }}
 
-      - name: Publish the image
-        if: github.event_name == 'push'
+      # From the cache of the checks job: the same layers, now with the names,
+      # the labels, the list of packages (SBOM) and the build provenance.
+      - name: Build and publish the image
+        id: push
+        uses: docker/build-push-action@c3c9e263c25d99ce0380d002d59b67737d91b0dc # v7.4.0
+        with:
+          context: .
+          push: true
+          tags: ${{ steps.meta.outputs.tags }}
+          labels: ${{ steps.meta.outputs.labels }}
+          cache-from: type=gha
+          sbom: true
+          provenance: mode=max
+
+      # The published image has to be the tested one, layer by layer.
+      - name: Check that the published layers are the tested ones
         env:
-          TAGS: ${{ steps.meta.outputs.tags }}
+          IMAGE: ghcr.io/${{ github.repository }}@${{ steps.push.outputs.digest }}
+          TESTED: ${{ needs.checks.outputs.layers }}
         run: |
-          for tag in $TAGS; do
-            docker push "$tag"
-          done
+          # One platform gives the image; more than one, a map by platform.
+          published=$(docker buildx imagetools inspect "$IMAGE" --format '{{json .Image}}' \
+            | jq -c 'if has("rootfs") then .rootfs.diff_ids else .["linux/amd64"].rootfs.diff_ids end' \
+            | sha256sum | cut -d' ' -f1)
+          echo "tested:    $TESTED"
+          echo "published: $published"
+          test "$published" = "$TESTED"
+
+      - name: Attest the build provenance
+        uses: actions/attest-build-provenance@4d101475d8b20a2381f78447822ac1eab6504dd8 # v4.2.2
+        with:
+          subject-name: ghcr.io/${{ github.repository }}
+          subject-digest: ${{ steps.push.outputs.digest }}
+          push-to-registry: true
